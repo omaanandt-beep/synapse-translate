@@ -765,11 +765,12 @@ def run_qa_checks(
         score -= min(40, 20 * len(missing_tokens))
         issues.append(f"Missing/altered protected token(s): {', '.join(missing_tokens[:3])}")
 
-    # 2. Verify glossary locks appear in target when source term was present
+    # 2. Verify glossary locks appear in target when source term was present in translatable prose
+    #    (skip terms that only appeared inside protected URLs/code blocks)
     if glossary:
-        src_lower = source_text.lower()
+        prose_lower = _PROTECTED_TOKEN_RE.sub(" ", source_text).lower()
         for src_term, tgt_term in glossary.items():
-            if src_term.lower() in src_lower and tgt_term not in target_text:
+            if src_term.lower() in prose_lower and tgt_term not in target_text:
                 score -= 15
                 issues.append(f"Glossary lock missed: '{src_term}' -> '{tgt_term}'")
 
