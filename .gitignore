@@ -17,8 +17,9 @@ build/
 argos_packages/
 *.argosmodel
 
-# Streamlit runtime & configuration
-.streamlit/
+# Streamlit runtime & secrets (allow public theme config.toml)
+.streamlit/*
+!.streamlit/config.toml
 *.log
 
 # Testing & coverage

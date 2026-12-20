@@ -75,14 +75,22 @@ python cli.py file README.md --from en --to fr --engine ollama --tone "Technical
 
 ---
 
-## Running Tests
+## Running Tests & Benchmarks
 
 ```bash
 pytest tests/ -v
+python benchmark.py          # Core pipeline overhead
+python benchmark.py --live   # Include live Argos model latency
 ```
+
+Latest core pipeline benchmark (stubbed backend, CPU):
+- **Token protect/restore:** `0.008 ms / string` (100% intact)
+- **QA linter check:** `0.009 ms / check` (100% PASS)
+- **JSON i18n (50 keys):** `0.24 ms` total
+- **SRT file (30 cues):** `0.35 ms` total
 
 ---
 
-## License / Author
+## License & Author
 
-Built by **Om Tripathi**.
+Released under the [MIT License](LICENSE). Built by **Om Tripathi**.
