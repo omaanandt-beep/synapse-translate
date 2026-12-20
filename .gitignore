@@ -43,3 +43,6 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+# Local persistent history cache
+.synapse_history.json
+
