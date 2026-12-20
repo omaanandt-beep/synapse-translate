@@ -1,52 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
-    <defs>
-        <linearGradient id="bubble_left" x1="15" y1="12" x2="75" y2="70" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#4f46e5"/>
-        </linearGradient>
-        <linearGradient id="bubble_right" x1="45" y1="50" x2="105" y2="108" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#c084fc"/>
-            <stop offset="100%" stop-color="#f43f5e"/>
-        </linearGradient>
-        <linearGradient id="syn_bridge" x1="35" y1="60" x2="85" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="50%" stop-color="#a855f7"/>
-            <stop offset="100%" stop-color="#f472b6"/>
-        </linearGradient>
-        <filter id="syn_glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="3.5" result="blur"/>
-            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-        </filter>
-    </defs>
-    
-    <!-- Outer Air-Gapped Orbit Rings -->
-    <circle cx="60" cy="60" r="54" stroke="url(#syn_bridge)" stroke-width="1.8" stroke-dasharray="5 7" opacity="0.45"/>
-    <circle cx="60" cy="60" r="57" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2 8" opacity="0.3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="border" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="flowA" x1="26" y1="30" x2="82" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="flowB" x1="102" y1="98" x2="46" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+  </defs>
 
-    <!-- Left Speech Pod: Source Language (Latin 'A' + Voice Acoustic Waves) -->
-    <path d="M16 22C16 16.4772 20.4772 12 26 12H64C69.5228 12 74 16.4772 74 22V50C74 55.5228 69.5228 60 64 60H38L22 72V60H26C20.4772 60 16 55.5228 16 50V22Z" fill="url(#bubble_left)" fill-opacity="0.35" stroke="url(#bubble_left)" stroke-width="2.6"/>
-    <text x="36" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="26" fill="#38bdf8">A</text>
-    <!-- Voice Waves on Source Pod -->
-    <path d="M54 26 Q59 33 54 40" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-    <path d="M60 21 Q67 33 60 45" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <!-- Modern Squircle App Icon Container -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" stroke="url(#border)" stroke-width="2"/>
 
-    <!-- Right Speech Pod: Indic Target (Devanagari 'अ' - Marathi/Hindi & Global Multilingual) -->
-    <path d="M104 98C104 103.523 99.5228 108 94 108H56C50.4772 108 46 103.523 46 98V70C46 64.4772 50.4772 60 56 60H82L98 48V60H94C99.5228 60 104 64.4772 104 70V98Z" fill="url(#bubble_right)" fill-opacity="0.35" stroke="url(#bubble_right)" stroke-width="2.6"/>
-    <text x="76" y="91" font-family="'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', sans-serif" font-weight="900" font-size="26" fill="#f472b6" text-anchor="middle">अ</text>
-    <!-- Voice Waves on Target Pod -->
-    <path d="M90 74 Q85 81 90 88" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-    <path d="M96 69 Q89 81 96 93" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <!-- Top-Left Source Ribbon (Forward Translation Vector) -->
+  <path d="M30 44C30 37.3726 35.3726 32 42 32H74C80.6274 32 86 37.3726 86 44V46C86 52.6274 80.6274 58 74 58H50L34 68V56.6C31.545 53.788 30 50.118 30 46V44Z" fill="url(#flowA)"/>
+  <!-- Directional Arrow Cutout Inside Top Ribbon -->
+  <path d="M47 45H68M68 45L61.5 38.5M68 45L61.5 51.5" stroke="#090D16" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <!-- Central Neural Synapse Bridge: Bidirectional Language Flux -->
-    <path d="M42 48 C 50 38, 62 38, 72 48" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-    <polygon points="75,49 67,45 68,52" fill="#38bdf8"/>
+  <!-- Bottom-Right Target Ribbon (Return / Bidirectional Synapse Vector) -->
+  <path d="M98 84C98 90.6274 92.6274 96 86 96H54C47.3726 96 42 90.6274 42 84V82C42 75.3726 47.3726 70 54 70H78L94 60V71.4C96.455 74.212 98 77.882 98 82V84Z" fill="url(#flowB)"/>
+  <!-- Directional Arrow Cutout Inside Bottom Ribbon -->
+  <path d="M81 83H60M60 83L66.5 76.5M60 83L66.5 89.5" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <path d="M78 72 C 70 82, 58 82, 48 72" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-    <polygon points="45,71 53,75 52,68" fill="#f472b6"/>
-
-    <!-- Glowing Synaptic Core Node -->
-    <circle cx="60" cy="60" r="10" fill="url(#syn_bridge)" fill-opacity="0.3"/>
-    <circle cx="60" cy="60" r="5" fill="#ffffff" filter="url(#syn_glow)"/>
-    <circle cx="48" cy="40" r="3" fill="#38bdf8"/>
-    <circle cx="72" cy="80" r="3" fill="#f472b6"/>
+  <!-- Minimal Central Neural Spark Node (Synapse) -->
+  <circle cx="64" cy="64" r="6" fill="#090D16"/>
+  <circle cx="64" cy="64" r="3.2" fill="#38BDF8"/>
 </svg>
