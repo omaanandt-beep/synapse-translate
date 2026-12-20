@@ -469,18 +469,28 @@ class OfflineTranslator:
         from_code: str,
         to_code: str,
         preserve_code: bool = True,
+        glossary: Optional[Dict[str, str]] = None,
     ) -> Tuple[str, str, int]:
-        """Translates text with optional code/token/URL protection and returns elapsed ms."""
+        """Translates text with optional code/token/URL protection + glossary lock, returning elapsed ms."""
         t0 = time.perf_counter()
-        if not preserve_code:
+        if not preserve_code and not glossary:
             out, route = self.translate(text, from_code, to_code)
             return out, route, max(1, int((time.perf_counter() - t0) * 1000))
 
-        protected, token_map = protect_tokens(text)
-        if not protected.strip():
+        working = text
+        token_map: Dict[str, str] = {}
+
+        if preserve_code:
+            working, token_map = protect_tokens(working)
+
+        if glossary:
+            working, glossary_map = apply_glossary_locks(working, glossary, start_index=len(token_map))
+            token_map.update(glossary_map)
+
+        if not working.strip():
             return text, "same", max(1, int((time.perf_counter() - t0) * 1000))
 
-        out, route = self.translate(protected, from_code, to_code)
+        out, route = self.translate(working, from_code, to_code)
         restored = restore_tokens(out, token_map)
         return restored, route, max(1, int((time.perf_counter() - t0) * 1000))
 
@@ -490,6 +500,7 @@ class OfflineTranslator:
         from_code: str,
         target_codes: List[str],
         preserve_code: bool = True,
+        glossary: Optional[Dict[str, str]] = None,
     ) -> List[Dict[str, Any]]:
         """Translates one source text into multiple target languages simultaneously."""
         results: List[Dict[str, Any]] = []
@@ -497,14 +508,16 @@ class OfflineTranslator:
             name = REQUESTED_LANGUAGES.get(tgt, tgt)
             try:
                 translated, route, elapsed_ms = self.translate_safe(
-                    text, from_code, tgt, preserve_code=preserve_code
+                    text, from_code, tgt, preserve_code=preserve_code, glossary=glossary
                 )
+                qa = run_qa_checks(text, translated, glossary=glossary)
                 results.append({
                     "code": tgt,
                     "name": name,
                     "translation": translated,
                     "route": route,
                     "elapsed_ms": elapsed_ms,
+                    "qa": qa,
                     "error": None,
                 })
             except Exception as ex:
@@ -514,6 +527,7 @@ class OfflineTranslator:
                     "translation": "",
                     "route": "error",
                     "elapsed_ms": 0,
+                    "qa": None,
                     "error": str(ex),
                 })
         return results
@@ -524,6 +538,7 @@ class OfflineTranslator:
         from_code: str,
         to_code: str,
         preserve_code: bool = True,
+        glossary: Optional[Dict[str, str]] = None,
     ) -> Tuple[str, int, int]:
         """Translates JSON string values recursively while preserving all keys and structure."""
         t0 = time.perf_counter()
@@ -538,7 +553,7 @@ class OfflineTranslator:
                 return [_walk(item) for item in node]
             if isinstance(node, str) and node.strip():
                 translated, _, _ = self.translate_safe(
-                    node, from_code, to_code, preserve_code=preserve_code
+                    node, from_code, to_code, preserve_code=preserve_code, glossary=glossary
                 )
                 count += 1
                 return translated
@@ -554,6 +569,7 @@ class OfflineTranslator:
         from_code: str,
         to_code: str,
         preserve_code: bool = True,
+        glossary: Optional[Dict[str, str]] = None,
     ) -> Tuple[str, int, int]:
         """Translates SRT subtitle dialogue lines while preserving cue indices and timestamps."""
         t0 = time.perf_counter()
@@ -582,7 +598,7 @@ class OfflineTranslator:
             if text_lines:
                 dialogue = "\n".join(text_lines)
                 translated, _, _ = self.translate_safe(
-                    dialogue, from_code, to_code, preserve_code=preserve_code
+                    dialogue, from_code, to_code, preserve_code=preserve_code, glossary=glossary
                 )
                 cue_count += 1
                 out_blocks.append("\n".join(header_lines + [translated]))
@@ -598,6 +614,7 @@ class OfflineTranslator:
         from_code: str,
         to_code: str,
         preserve_code: bool = True,
+        glossary: Optional[Dict[str, str]] = None,
     ) -> Tuple[str, int, int]:
         """Translates Markdown/plain-text documents preserving fenced code blocks and structure."""
         t0 = time.perf_counter()
@@ -621,7 +638,7 @@ class OfflineTranslator:
             m_head = heading_re.match(line)
             if m_head and m_head.group(2).strip():
                 tr, _, _ = self.translate_safe(
-                    m_head.group(2), from_code, to_code, preserve_code=preserve_code
+                    m_head.group(2), from_code, to_code, preserve_code=preserve_code, glossary=glossary
                 )
                 translated_blocks += 1
                 out_lines.append(f"{m_head.group(1)}{tr}")
@@ -630,14 +647,14 @@ class OfflineTranslator:
             m_list = list_re.match(line)
             if m_list and m_list.group(2).strip():
                 tr, _, _ = self.translate_safe(
-                    m_list.group(2), from_code, to_code, preserve_code=preserve_code
+                    m_list.group(2), from_code, to_code, preserve_code=preserve_code, glossary=glossary
                 )
                 translated_blocks += 1
                 out_lines.append(f"{m_list.group(1)}{tr}")
                 continue
 
             tr, _, _ = self.translate_safe(
-                line, from_code, to_code, preserve_code=preserve_code
+                line, from_code, to_code, preserve_code=preserve_code, glossary=glossary
             )
             translated_blocks += 1
             out_lines.append(tr)
@@ -683,3 +700,101 @@ def restore_tokens(text: str, token_map: Dict[str, str]) -> str:
             fuzzy = re.compile(rf'z\s*x\s*q\s*{re.escape(digits)}\s*x\s*z', re.IGNORECASE)
             restored = fuzzy.sub(lambda _: original, restored)
     return restored
+
+
+def parse_glossary_text(raw_glossary: str) -> Dict[str, str]:
+    """Parses `source = target` (or `source => target`) lines into a glossary dictionary."""
+    glossary: Dict[str, str] = {}
+    for line in raw_glossary.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        sep = "=>" if "=>" in stripped else ("=" if "=" in stripped else None)
+        if not sep:
+            continue
+        src_term, tgt_term = stripped.split(sep, 1)
+        src_term = src_term.strip()
+        tgt_term = tgt_term.strip()
+        if src_term and tgt_term:
+            glossary[src_term] = tgt_term
+    return glossary
+
+
+def apply_glossary_locks(
+    text: str,
+    glossary: Dict[str, str],
+    start_index: int = 0,
+) -> Tuple[str, Dict[str, str]]:
+    """Replaces glossary source terms with protected placeholders mapped to locked target terms."""
+    if not glossary:
+        return text, {}
+    sorted_terms = sorted(glossary.keys(), key=len, reverse=True)
+    pattern = re.compile(r'(' + '|'.join(re.escape(t) for t in sorted_terms) + r')', re.IGNORECASE)
+    canonical_lower = {k.lower(): v for k, v in glossary.items()}
+    token_map: Dict[str, str] = {}
+    idx = start_index
+
+    def _replace(match: re.Match) -> str:
+        nonlocal idx
+        matched = match.group(0)
+        locked_target = canonical_lower.get(matched.lower(), matched)
+        key = f"ZXQ{idx}XZ"
+        idx += 1
+        token_map[key] = locked_target
+        return key
+
+    return pattern.sub(_replace, text), token_map
+
+
+def run_qa_checks(
+    source_text: str,
+    target_text: str,
+    glossary: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
+    """Runs automated localization QA checks (placeholders, URLs, code, glossary, UI length)."""
+    issues: List[str] = []
+    score = 100
+
+    if not target_text or not target_text.strip():
+        return {"score": 0, "status": "FAIL", "issues": ["Translation output is empty."], "expansion_pct": 0}
+
+    # 1. Verify every protected token (code/vars/URLs/emails) survived in target
+    src_tokens = _PROTECTED_TOKEN_RE.findall(source_text)
+    missing_tokens = [tok for tok in src_tokens if tok not in target_text]
+    if missing_tokens:
+        score -= min(40, 20 * len(missing_tokens))
+        issues.append(f"Missing/altered protected token(s): {', '.join(missing_tokens[:3])}")
+
+    # 2. Verify glossary locks appear in target when source term was present
+    if glossary:
+        src_lower = source_text.lower()
+        for src_term, tgt_term in glossary.items():
+            if src_term.lower() in src_lower and tgt_term not in target_text:
+                score -= 15
+                issues.append(f"Glossary lock missed: '{src_term}' -> '{tgt_term}'")
+
+    # 3. UI Length Expansion check (critical for mobile/button localization)
+    src_len = max(1, len(source_text.strip()))
+    tgt_len = len(target_text.strip())
+    expansion_pct = round(((tgt_len - src_len) / src_len) * 100)
+    if expansion_pct > 55:
+        score -= 10
+        issues.append(f"Length expansion +{expansion_pct}% — may overflow compact UI buttons.")
+    elif expansion_pct < -55 and src_len > 20:
+        score -= 10
+        issues.append(f"Length contraction {expansion_pct}% — verify no text was dropped.")
+
+    score = max(0, score)
+    if score >= 95 and not issues:
+        status = "PASS"
+    elif score >= 70:
+        status = "WARN"
+    else:
+        status = "FAIL"
+
+    return {
+        "score": score,
+        "status": status,
+        "issues": issues,
+        "expansion_pct": expansion_pct,
+    }

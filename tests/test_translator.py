@@ -9,8 +9,11 @@ import pytest
 from translator import (
     OfflineTranslator,
     TranslationError,
+    apply_glossary_locks,
+    parse_glossary_text,
     protect_tokens,
     restore_tokens,
+    run_qa_checks,
 )
 
 
@@ -116,4 +119,34 @@ def test_translate_batch(translator, monkeypatch):
     assert results[0]["translation"] == "hi:Hi {user}"
     assert results[1]["translation"] == "es:Hi {user}"
     assert all(r["error"] is None for r in results)
+
+
+def test_glossary_parse_and_lock(translator, monkeypatch):
+    """Glossary lock must enforce brand/domain terms inside translated output."""
+    glossary = parse_glossary_text("# comment\nSynapseTranslate = SynapseTranslate\nCheckout => भुगतान")
+    assert glossary == {"SynapseTranslate": "SynapseTranslate", "Checkout": "भुगतान"}
+
+    monkeypatch.setattr(translator, "translate", lambda text, src, tgt: (f"translated {text}", "direct"))
+    out, _, _ = translator.translate_safe(
+        "Open SynapseTranslate and finish Checkout",
+        "en",
+        "hi",
+        preserve_code=True,
+        glossary=glossary,
+    )
+    assert "SynapseTranslate" in out
+    assert "भुगतान" in out
+
+
+def test_qa_checks_detect_missing_tokens_and_glossary():
+    """QA linter must catch missing variables/glossary locks and pass clean outputs."""
+    ok = run_qa_checks("Hi {name} on SynapseTranslate", "नमस्ते {name} SynapseTranslate", {"SynapseTranslate": "SynapseTranslate"})
+    assert ok["status"] == "PASS"
+    assert ok["score"] == 100
+
+    bad = run_qa_checks("Hi {name} on SynapseTranslate", "नमस्ते दुनिया", {"SynapseTranslate": "SynapseTranslate"})
+    assert bad["status"] in ("WARN", "FAIL")
+    assert bad["score"] < 100
+    assert any("token" in i.lower() for i in bad["issues"])
+    assert any("glossary" in i.lower() for i in bad["issues"])
 

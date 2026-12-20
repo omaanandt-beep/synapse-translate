@@ -24,7 +24,13 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from language_routes import REQUESTED_LANGUAGES
-from translator import OfflineTranslator, TranslationError, protect_tokens
+from translator import (
+    OfflineTranslator,
+    TranslationError,
+    parse_glossary_text,
+    protect_tokens,
+    run_qa_checks,
+)
 
 # Page Configuration
 LOGO_FILE = os.path.join(os.path.dirname(__file__), "assets", "logo.svg")
@@ -334,7 +340,7 @@ def render_copy_button(text: str, button_id: str = "copy_btn") -> None:
     components.html(
         f"""
         <style>
-          body {{ margin: 0; padding: 0; background: transparent; overflow: hidden; }}
+          html, body {{ margin: 0; padding: 0; background: transparent; overflow: hidden; height: 39px; display: flex; align-items: flex-end; }}
           button {{
             width: 100%;
             height: 36px;
@@ -473,6 +479,8 @@ defaults = {
     "preserve_code_toggle": True,
     "batch_results": [],
     "doc_translated": None,
+    "glossary_text": "SynapseTranslate = SynapseTranslate\nGitHub = GitHub",
+    "last_qa": None,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -649,13 +657,20 @@ with tab_studio:
 
             with st.spinner(f"Translating to {REQUESTED_LANGUAGES.get(selected_tgt, selected_tgt)}..."):
                 try:
+                    active_glossary = parse_glossary_text(st.session_state.get("glossary_text", ""))
                     _, token_map = protect_tokens(raw_input) if preserve_code else (raw_input, {})
                     translated_output, route, elapsed_ms = translator.translate_safe(
-                        raw_input, active_source, selected_tgt, preserve_code=preserve_code
+                        raw_input,
+                        active_source,
+                        selected_tgt,
+                        preserve_code=preserve_code,
+                        glossary=active_glossary,
                     )
+                    qa_result = run_qa_checks(raw_input, translated_output, glossary=active_glossary)
                     st.session_state["translated_text"] = translated_output
                     st.session_state["last_latency_ms"] = elapsed_ms
                     st.session_state["last_protected_count"] = len(token_map)
+                    st.session_state["last_qa"] = qa_result
                     st.session_state["audio_bytes"] = None
 
                     st.session_state["history"].insert(0, {
@@ -663,6 +678,7 @@ with tab_studio:
                         "mode": "Code-Safe" if preserve_code else "Standard",
                         "latency_ms": elapsed_ms,
                         "protected": len(token_map),
+                        "qa_score": qa_result["score"],
                         "from": REQUESTED_LANGUAGES.get(active_source, active_source),
                         "to": REQUESTED_LANGUAGES.get(selected_tgt, selected_tgt),
                         "src_code": active_source,
@@ -713,6 +729,18 @@ with tab_studio:
                 st.session_state["pending_tgt"] = "en"
                 st.rerun()
 
+        with st.expander("Glossary lock (keep brand & domain terms)", expanded=False):
+            st.caption("One rule per line: `Source = Locked Target`. Applied across Translator, Files, and Multi-Language.")
+            st.text_area(
+                "Glossary rules",
+                key="glossary_text",
+                height=90,
+                placeholder="SynapseTranslate = SynapseTranslate\nCheckout = Checkout",
+                label_visibility="collapsed",
+            )
+            active_g = parse_glossary_text(st.session_state.get("glossary_text", ""))
+            st.caption(f"{len(active_g)} active rule(s)")
+
         with st.expander("Voice dictation (speak to translate)", expanded=False):
             dict_lang_code = selected_src if selected_src != "auto" else "en"
             st.caption(f"Speak in {REQUESTED_LANGUAGES.get(dict_lang_code, dict_lang_code)} — uses cloud speech recognition.")
@@ -754,7 +782,15 @@ with tab_studio:
             chips += f"<span class='st-chip st-chip-green'>{st.session_state['last_latency_ms']} ms</span>"
         if st.session_state.get("last_protected_count", 0) > 0:
             chips += f"<span class='st-chip'><b>{st.session_state['last_protected_count']}</b> tokens kept</span>"
+        last_qa = st.session_state.get("last_qa")
+        if last_qa:
+            qa_cls = "st-chip-green" if last_qa["status"] == "PASS" else "st-chip-amber"
+            chips += f"<span class='st-chip {qa_cls}'>QA {last_qa['score']} · {last_qa['status']}</span>"
         st.markdown(f"<div style='margin-top:4px;'>{chips}</div>", unsafe_allow_html=True)
+
+        if last_qa and last_qa["issues"]:
+            for iss in last_qa["issues"]:
+                st.warning(iss)
 
         curr_trans = st.session_state.get("translated_text", "")
         if curr_trans:
@@ -860,19 +896,20 @@ with tab_docs:
         if st.button("Translate File", type="primary", key="translate_doc_btn"):
             with st.spinner(f"Translating {file_name} → {REQUESTED_LANGUAGES.get(doc_tgt, doc_tgt)}..."):
                 try:
+                    active_glossary = parse_glossary_text(st.session_state.get("glossary_text", ""))
                     if ext == ".json":
                         out_text, count, elapsed_ms = translator.translate_json_content(
-                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary
                         )
                         unit_label, mime = "JSON values", "application/json"
                     elif ext == ".srt":
                         out_text, count, elapsed_ms = translator.translate_srt_content(
-                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary
                         )
                         unit_label, mime = "subtitle cues", "text/plain"
                     else:
                         out_text, count, elapsed_ms = translator.translate_markdown_content(
-                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary
                         )
                         unit_label = "blocks"
                         mime = "text/markdown" if ext == ".md" else "text/plain"
@@ -960,8 +997,9 @@ with tab_multi:
             st.warning("Select at least one target language.")
         else:
             with st.spinner(f"Translating into {len(multi_tgts)} languages..."):
+                active_glossary = parse_glossary_text(st.session_state.get("glossary_text", ""))
                 st.session_state["batch_results"] = translator.translate_batch(
-                    multi_text, multi_src, multi_tgts, preserve_code=multi_safe
+                    multi_text, multi_src, multi_tgts, preserve_code=multi_safe, glossary=active_glossary
                 )
 
     batch_res = st.session_state.get("batch_results", [])
@@ -974,11 +1012,16 @@ with tab_multi:
                     st.error(f"**{item['name']}** — {item['error']}")
                 else:
                     bundle[item["code"]] = item["translation"]
+                    qa_tag = ""
+                    if item.get("qa"):
+                        q = item["qa"]
+                        qcolor = "#34D399" if q["status"] == "PASS" else "#FBBF24"
+                        qa_tag = f" · <span style='color:{qcolor};'>QA {q['score']}</span>"
                     st.markdown(
                         f"<div class='st-card'>"
                         f"<div class='st-card-head'>"
                         f"<span class='st-card-title'>{item['name']} ({item['code'].upper()})</span>"
-                        f"<span class='st-card-meta'>{item['elapsed_ms']} ms</span>"
+                        f"<span class='st-card-meta'>{item['elapsed_ms']} ms{qa_tag}</span>"
                         f"</div>"
                         f"<div class='st-card-body'>{item['translation']}</div>"
                         f"</div>",
