@@ -21,8 +21,10 @@ def test_requested_languages_count():
 
 
 def test_marathi_route_presence():
-    """Verify that Marathi routes are recognized in the registry."""
+    """Verify Marathi direct and Hindi-pivot routing logic works regardless of local cache."""
     registry = RouteRegistry()
+    registry._installed_languages.update({"en": "stub", "hi": "stub", "mr": "stub"})
+    registry._direct_pairs.update({("en", "hi"), ("hi", "en"), ("en", "mr"), ("mr", "en")})
     assert "mr" in registry.get_installed_codes()
     assert registry.check_route("en", "mr") in ("direct", "pivot")
     assert registry.check_route("hi", "mr") in ("direct", "pivot")
