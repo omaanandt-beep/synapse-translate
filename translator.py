@@ -342,6 +342,7 @@ def convert_marathi_to_hindi(mr_text: str) -> str:
 class OfflineTranslator:
     def __init__(self):
         self.registry = RouteRegistry()
+        self._ct2_cache: Dict[Tuple[str, str], Tuple[Any, Any]] = {}
 
     def detect_language(self, text: str) -> Optional[str]:
         """Detects language locally without internet access."""
@@ -389,6 +390,33 @@ class OfflineTranslator:
 
         return chunks
 
+    def _translate_direct_ct2(self, text: str, from_code: str, to_code: str) -> Optional[str]:
+        """Direct CTranslate2 fallback bypassing Argos's wrapper when it emits repetition loops."""
+        import os
+        import argostranslate.package
+        import ctranslate2
+
+        key = (from_code, to_code)
+        if key not in self._ct2_cache:
+            pkg = next(
+                (p for p in argostranslate.package.get_installed_packages()
+                 if p.from_code == from_code and p.to_code == to_code),
+                None,
+            )
+            if not pkg:
+                return None
+            model_dir = os.path.join(str(pkg.package_path), "model")
+            if not os.path.isdir(model_dir):
+                return None
+            self._ct2_cache[key] = (ctranslate2.Translator(model_dir), pkg.tokenizer)
+
+        ct2_translator, tokenizer = self._ct2_cache[key]
+        tokens = tokenizer.encode(text)
+        res = ct2_translator.translate_batch([tokens], beam_size=4)
+        if not res or not res[0].hypotheses:
+            return None
+        return tokenizer.decode(res[0].hypotheses[0]).strip()
+
     def _translate_direct(self, text: str, from_code: str, to_code: str) -> str:
         """Translates a single segment using an installed direct Argos neural model."""
         import argostranslate.translate
@@ -403,7 +431,12 @@ class OfflineTranslator:
         if not translation:
             raise TranslationError(f"No direct translation model found for {from_code} -> {to_code}.")
 
-        return translation.translate(text)
+        result = translation.translate(text)
+        if _looks_corrupted(result):
+            fallback = self._translate_direct_ct2(text, from_code, to_code)
+            if fallback and not _looks_corrupted(fallback):
+                return fallback
+        return result
 
     def translate(self, text: str, from_code: str, to_code: str) -> Tuple[str, str]:
         """Translates text between supported language codes with full Marathi support."""
@@ -755,6 +788,18 @@ def protect_tokens(text: str) -> Tuple[str, Dict[str, str]]:
         return key
 
     return _PROTECTED_TOKEN_RE.sub(_replace, text), token_map
+
+
+def _looks_corrupted(text: str) -> bool:
+    """Detects degenerate CTranslate2/Argos repetition loops (e.g. 'mainstremainstremains...@@')."""
+    if not text or not text.strip():
+        return True
+    if "@@" in text:
+        return True
+    # Detect any 3..18 char sequence repeated 6+ times consecutively
+    if re.search(r'(.{3,18})\1{5,}', text):
+        return True
+    return False
 
 
 def restore_tokens(text: str, token_map: Dict[str, str]) -> str:

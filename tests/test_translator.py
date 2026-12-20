@@ -9,6 +9,7 @@ import pytest
 from translator import (
     OfflineTranslator,
     TranslationError,
+    _looks_corrupted,
     apply_glossary_locks,
     parse_glossary_text,
     protect_tokens,
@@ -149,4 +150,11 @@ def test_qa_checks_detect_missing_tokens_and_glossary():
     assert bad["score"] < 100
     assert any("token" in i.lower() for i in bad["issues"])
     assert any("glossary" in i.lower() for i in bad["issues"])
+
+
+def test_looks_corrupted_detects_repetition_loops():
+    """Corrupted Argos wrapper outputs must trigger direct CTranslate2 recovery."""
+    assert _looks_corrupted("mainstremainstremainstremainstremainstremains@@") is True
+    assert _looks_corrupted("   ") is True
+    assert _looks_corrupted("Hello, this project works without Internet connection.") is False
 
