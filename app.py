@@ -24,6 +24,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from language_routes import REQUESTED_LANGUAGES
+from ollama_engine import SUPPORTED_TONES, get_preferred_model, list_ollama_models
 from translator import (
     OfflineTranslator,
     TranslationError,
@@ -320,6 +321,15 @@ def get_translator() -> OfflineTranslator:
 translator = get_translator()
 registry = translator.registry
 
+
+@st.cache_data(ttl=15)
+def detect_ollama_models() -> List[str]:
+    return list_ollama_models()
+
+
+ollama_models = detect_ollama_models()
+preferred_ollama = get_preferred_model(ollama_models)
+
 # Apply pending widget updates before widgets instantiate
 for pkey, tkey in [
     ("pending_input_text", "user_input_area"),
@@ -344,6 +354,9 @@ defaults = {
     "doc_translated": None,
     "glossary_text": "SynapseTranslate = SynapseTranslate\nGitHub = GitHub",
     "last_qa": None,
+    "active_engine": "argos",
+    "selected_tone": "Neutral",
+    "selected_ollama_model": preferred_ollama or "",
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -367,7 +380,7 @@ st.markdown(
             {logo_tag}
             <div>
                 <div class="st-title">Synapse<span>Translate</span></div>
-                <div class="st-subtitle">100% local developer &amp; document localization — code-safe, glossary-locked, QA-checked</div>
+                <div class="st-subtitle">100% local developer &amp; document localization — dual-engine (Argos NMT + Ollama LLM) · CLI ready</div>
             </div>
         </div>
         <span class="st-status-pill"><span class="st-status-dot"></span>100% offline · {installed_count} models</span>
@@ -375,6 +388,37 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+# Compact Dual-Engine & Tone Control Bar
+ec1, ec2, ec3 = st.columns([1.8, 1.8, 1.4])
+with ec1:
+    engine_options = ["argos", "ollama"] if ollama_models else ["argos"]
+    active_engine = st.selectbox(
+        "Engine",
+        options=engine_options,
+        format_func=lambda x: "Argos NMT (Fast CPU)" if x == "argos" else "Ollama Local LLM (High Quality)",
+        key="active_engine",
+        label_visibility="collapsed",
+    )
+with ec2:
+    if active_engine == "ollama" and ollama_models:
+        active_ollama_model = st.selectbox(
+            "Model",
+            options=ollama_models,
+            key="selected_ollama_model",
+            label_visibility="collapsed",
+        )
+    else:
+        active_ollama_model = None
+        st.caption("Tip: run Ollama locally (`ollama pull qwen2.5:3b`) to unlock LLM mode + tone control.")
+with ec3:
+    active_tone = st.selectbox(
+        "Tone",
+        options=SUPPORTED_TONES,
+        disabled=(active_engine != "ollama"),
+        key="selected_tone",
+        label_visibility="collapsed",
+    )
 
 # --- 4 Focused Workspace Tabs (zero filler) ---
 tab_studio, tab_docs, tab_multi, tab_hist = st.tabs([
@@ -517,6 +561,9 @@ with tab_studio:
                         selected_tgt,
                         preserve_code=preserve_code,
                         glossary=active_glossary,
+                        engine=active_engine,
+                        ollama_model=active_ollama_model,
+                        tone=active_tone,
                     )
                     qa_result = run_qa_checks(raw_input, translated_output, glossary=active_glossary)
                     st.session_state["translated_text"] = translated_output
@@ -598,8 +645,9 @@ with tab_studio:
         )
 
         # Route / Honest Beta Label / Latency / Length Diff / QA
-        is_mr = "mr" in (actual_src, selected_tgt)
-        if is_mr:
+        if active_engine == "ollama" and active_ollama_model:
+            chips = f"<span class='st-chip st-chip-blue'>Ollama · {active_ollama_model} ({active_tone})</span>"
+        elif "mr" in (actual_src, selected_tgt):
             chips = "<span class='st-chip st-chip-amber'>Marathi Bridge (Beta)</span>"
         else:
             badge_label, _ = registry.get_route_description(actual_src, selected_tgt)
@@ -716,17 +764,20 @@ with tab_docs:
                     active_glossary = parse_glossary_text(st.session_state.get("glossary_text", ""))
                     if ext == ".json":
                         out_text, count, elapsed_ms = translator.translate_json_content(
-                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary,
+                            engine=active_engine, ollama_model=active_ollama_model, tone=active_tone,
                         )
                         unit_label, mime = "JSON values", "application/json"
                     elif ext == ".srt":
                         out_text, count, elapsed_ms = translator.translate_srt_content(
-                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary,
+                            engine=active_engine, ollama_model=active_ollama_model, tone=active_tone,
                         )
                         unit_label, mime = "subtitle cues", "text/plain"
                     else:
                         out_text, count, elapsed_ms = translator.translate_markdown_content(
-                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe, glossary=active_glossary,
+                            engine=active_engine, ollama_model=active_ollama_model, tone=active_tone,
                         )
                         unit_label = "blocks"
                         mime = "text/markdown" if ext == ".md" else "text/plain"
@@ -813,7 +864,8 @@ with tab_multi:
             with st.spinner(f"Translating into {len(multi_tgts)} languages..."):
                 active_glossary = parse_glossary_text(st.session_state.get("glossary_text", ""))
                 st.session_state["batch_results"] = translator.translate_batch(
-                    multi_text, multi_src, multi_tgts, preserve_code=multi_safe, glossary=active_glossary
+                    multi_text, multi_src, multi_tgts, preserve_code=multi_safe, glossary=active_glossary,
+                    engine=active_engine, ollama_model=active_ollama_model, tone=active_tone,
                 )
 
     batch_res = st.session_state.get("batch_results", [])

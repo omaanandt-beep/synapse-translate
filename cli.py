@@ -1,0 +1,179 @@
+"""
+cli.py
+------
+SynapseTranslate Developer CLI for local-first & CI/CD localization workflows.
+
+Examples:
+    python cli.py translate "Hello {user}!" --from en --to es,fr,hi
+    python cli.py file locales/en.json --from en --to es --out locales/es.json --qa
+    python cli.py file README.md --from en --to hi --glossary glossary.txt --qa
+    python cli.py file demo.srt --from en --to fr --engine ollama --model qwen2.5:3b --tone Formal
+"""
+
+import argparse
+import json
+import os
+import sys
+from typing import Dict, Optional
+
+from ollama_engine import SUPPORTED_TONES, get_preferred_model, list_ollama_models
+from translator import OfflineTranslator, parse_glossary_text, run_qa_checks
+
+
+def _load_glossary(path: Optional[str]) -> Dict[str, str]:
+    if not path:
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        return parse_glossary_text(f.read())
+
+
+def _resolve_ollama_model(requested_model: Optional[str]) -> str:
+    if requested_model:
+        return requested_model
+    models = list_ollama_models()
+    chosen = get_preferred_model(models)
+    if not chosen:
+        raise RuntimeError(
+            "Ollama daemon is not running or has no models installed. "
+            "Run `ollama pull qwen2.5:3b` or use `--engine argos`."
+        )
+    return chosen
+
+
+def cmd_translate(args: argparse.Namespace) -> int:
+    translator = OfflineTranslator()
+    glossary = _load_glossary(args.glossary)
+    targets = [t.strip() for t in args.to.split(",") if t.strip()]
+    model = _resolve_ollama_model(args.model) if args.engine == "ollama" else None
+
+    results = translator.translate_batch(
+        args.text,
+        args.source,
+        targets,
+        preserve_code=not args.no_protect,
+        glossary=glossary,
+        engine=args.engine,
+        ollama_model=model,
+        tone=args.tone,
+    )
+
+    failed = False
+    if args.json:
+        print(json.dumps(results, ensure_ascii=False, indent=2))
+        failed = any(r["error"] or (args.qa and r["qa"] and r["qa"]["status"] == "FAIL") for r in results)
+    else:
+        for r in results:
+            if r["error"]:
+                print(f"[{r['code']}] ERROR: {r['error']}", file=sys.stderr)
+                failed = True
+                continue
+            qa = r["qa"]
+            qa_str = f" | QA {qa['score']} {qa['status']}" if qa else ""
+            print(f"[{r['code']}] ({r['elapsed_ms']} ms{qa_str}) {r['translation']}")
+            if args.qa and qa and qa["issues"]:
+                for iss in qa["issues"]:
+                    print(f"    ! {iss}", file=sys.stderr)
+                if qa["status"] == "FAIL":
+                    failed = True
+
+    return 1 if failed else 0
+
+
+def cmd_file(args: argparse.Namespace) -> int:
+    if not os.path.exists(args.path):
+        print(f"File not found: {args.path}", file=sys.stderr)
+        return 2
+
+    with open(args.path, "r", encoding="utf-8", errors="replace") as f:
+        raw = f.read()
+
+    ext = os.path.splitext(args.path)[1].lower()
+    base = os.path.splitext(args.path)[0]
+    out_path = args.out or f"{base}_{args.to}{ext}"
+
+    translator = OfflineTranslator()
+    glossary = _load_glossary(args.glossary)
+    model = _resolve_ollama_model(args.model) if args.engine == "ollama" else None
+    preserve = not args.no_protect
+
+    if ext == ".json":
+        translated, count, elapsed_ms = translator.translate_json_content(
+            raw, args.source, args.to, preserve_code=preserve, glossary=glossary,
+            engine=args.engine, ollama_model=model, tone=args.tone,
+        )
+        unit = "JSON values"
+    elif ext == ".srt":
+        translated, count, elapsed_ms = translator.translate_srt_content(
+            raw, args.source, args.to, preserve_code=preserve, glossary=glossary,
+            engine=args.engine, ollama_model=model, tone=args.tone,
+        )
+        unit = "subtitle cues"
+    else:
+        translated, count, elapsed_ms = translator.translate_markdown_content(
+            raw, args.source, args.to, preserve_code=preserve, glossary=glossary,
+            engine=args.engine, ollama_model=model, tone=args.tone,
+        )
+        unit = "blocks"
+
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(translated)
+
+    print(f"Translated {count} {unit} in {elapsed_ms} ms -> {out_path}")
+
+    if args.qa and ext != ".json":
+        qa = run_qa_checks(raw, translated, glossary=glossary)
+        print(f"QA Score: {qa['score']} ({qa['status']}) | length {qa['expansion_pct']:+d}%")
+        for iss in qa["issues"]:
+            print(f"  ! {iss}", file=sys.stderr)
+        if qa["status"] == "FAIL":
+            return 1
+
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="synapse",
+        description="SynapseTranslate — Local-First Localization CLI (Argos + Ollama)",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--from", dest="source", default="en", help="Source language code (default: en)")
+    common.add_argument("--glossary", help="Path to glossary file (`source = locked target` per line)")
+    common.add_argument("--engine", choices=["argos", "ollama"], default="argos", help="Translation backend")
+    common.add_argument("--model", help="Ollama model name (auto-picks best installed if omitted)")
+    common.add_argument("--tone", choices=SUPPORTED_TONES, default="Neutral", help="Tone for Ollama LLM mode")
+    common.add_argument("--no-protect", action="store_true", help="Disable code/variable/URL protection")
+    common.add_argument("--qa", action="store_true", help="Run QA checks and exit 1 on failure")
+
+    p_tr = sub.add_parser("translate", parents=[common], help="Translate text into one or more languages")
+    p_tr.add_argument("text", help="Text to translate")
+    p_tr.add_argument("--to", required=True, help="Comma-separated target codes, e.g. es,fr,hi")
+    p_tr.add_argument("--json", action="store_true", help="Output structured JSON")
+    p_tr.set_defaults(func=cmd_translate)
+
+    p_file = sub.add_parser("file", parents=[common], help="Translate a .json, .srt, .md, or .txt file")
+    p_file.add_argument("path", help="Path to input file")
+    p_file.add_argument("--to", required=True, help="Target language code")
+    p_file.add_argument("--out", help="Output file path")
+    p_file.set_defaults(func=cmd_file)
+
+    return parser
+
+
+def main(argv: Optional[list] = None) -> int:
+    if sys.platform == "win32":
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+            sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

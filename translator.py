@@ -22,6 +22,7 @@ import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 from language_routes import RouteRegistry, REQUESTED_LANGUAGES
+from ollama_engine import translate_with_ollama
 
 
 class TranslationError(Exception):
@@ -470,11 +471,25 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
+        engine: str = "argos",
+        ollama_model: Optional[str] = None,
+        tone: str = "Neutral",
     ) -> Tuple[str, str, int]:
-        """Translates text with optional code/token/URL protection + glossary lock, returning elapsed ms."""
+        """Translates text with code/token protection + glossary lock using Argos or local Ollama."""
         t0 = time.perf_counter()
+
+        def _run_backend(payload: str) -> Tuple[str, str]:
+            if engine == "ollama":
+                if not ollama_model:
+                    raise TranslationError("Select an installed local Ollama model to use LLM mode.")
+                if from_code == to_code:
+                    return payload, "same"
+                out_llm = translate_with_ollama(payload, from_code, to_code, ollama_model, tone=tone)
+                return out_llm, "ollama"
+            return self.translate(payload, from_code, to_code)
+
         if not preserve_code and not glossary:
-            out, route = self.translate(text, from_code, to_code)
+            out, route = _run_backend(text)
             return out, route, max(1, int((time.perf_counter() - t0) * 1000))
 
         working = text
@@ -490,7 +505,7 @@ class OfflineTranslator:
         if not working.strip():
             return text, "same", max(1, int((time.perf_counter() - t0) * 1000))
 
-        out, route = self.translate(working, from_code, to_code)
+        out, route = _run_backend(working)
         restored = restore_tokens(out, token_map)
         return restored, route, max(1, int((time.perf_counter() - t0) * 1000))
 
@@ -501,6 +516,9 @@ class OfflineTranslator:
         target_codes: List[str],
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
+        engine: str = "argos",
+        ollama_model: Optional[str] = None,
+        tone: str = "Neutral",
     ) -> List[Dict[str, Any]]:
         """Translates one source text into multiple target languages simultaneously."""
         results: List[Dict[str, Any]] = []
@@ -508,7 +526,14 @@ class OfflineTranslator:
             name = REQUESTED_LANGUAGES.get(tgt, tgt)
             try:
                 translated, route, elapsed_ms = self.translate_safe(
-                    text, from_code, tgt, preserve_code=preserve_code, glossary=glossary
+                    text,
+                    from_code,
+                    tgt,
+                    preserve_code=preserve_code,
+                    glossary=glossary,
+                    engine=engine,
+                    ollama_model=ollama_model,
+                    tone=tone,
                 )
                 qa = run_qa_checks(text, translated, glossary=glossary)
                 results.append({
@@ -539,6 +564,9 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
+        engine: str = "argos",
+        ollama_model: Optional[str] = None,
+        tone: str = "Neutral",
     ) -> Tuple[str, int, int]:
         """Translates JSON string values recursively while preserving all keys and structure."""
         t0 = time.perf_counter()
@@ -553,7 +581,14 @@ class OfflineTranslator:
                 return [_walk(item) for item in node]
             if isinstance(node, str) and node.strip():
                 translated, _, _ = self.translate_safe(
-                    node, from_code, to_code, preserve_code=preserve_code, glossary=glossary
+                    node,
+                    from_code,
+                    to_code,
+                    preserve_code=preserve_code,
+                    glossary=glossary,
+                    engine=engine,
+                    ollama_model=ollama_model,
+                    tone=tone,
                 )
                 count += 1
                 return translated
@@ -570,6 +605,9 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
+        engine: str = "argos",
+        ollama_model: Optional[str] = None,
+        tone: str = "Neutral",
     ) -> Tuple[str, int, int]:
         """Translates SRT subtitle dialogue lines while preserving cue indices and timestamps."""
         t0 = time.perf_counter()
@@ -598,7 +636,14 @@ class OfflineTranslator:
             if text_lines:
                 dialogue = "\n".join(text_lines)
                 translated, _, _ = self.translate_safe(
-                    dialogue, from_code, to_code, preserve_code=preserve_code, glossary=glossary
+                    dialogue,
+                    from_code,
+                    to_code,
+                    preserve_code=preserve_code,
+                    glossary=glossary,
+                    engine=engine,
+                    ollama_model=ollama_model,
+                    tone=tone,
                 )
                 cue_count += 1
                 out_blocks.append("\n".join(header_lines + [translated]))
@@ -615,6 +660,9 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
+        engine: str = "argos",
+        ollama_model: Optional[str] = None,
+        tone: str = "Neutral",
     ) -> Tuple[str, int, int]:
         """Translates Markdown/plain-text documents preserving fenced code blocks and structure."""
         t0 = time.perf_counter()
@@ -638,7 +686,14 @@ class OfflineTranslator:
             m_head = heading_re.match(line)
             if m_head and m_head.group(2).strip():
                 tr, _, _ = self.translate_safe(
-                    m_head.group(2), from_code, to_code, preserve_code=preserve_code, glossary=glossary
+                    m_head.group(2),
+                    from_code,
+                    to_code,
+                    preserve_code=preserve_code,
+                    glossary=glossary,
+                    engine=engine,
+                    ollama_model=ollama_model,
+                    tone=tone,
                 )
                 translated_blocks += 1
                 out_lines.append(f"{m_head.group(1)}{tr}")
@@ -647,14 +702,28 @@ class OfflineTranslator:
             m_list = list_re.match(line)
             if m_list and m_list.group(2).strip():
                 tr, _, _ = self.translate_safe(
-                    m_list.group(2), from_code, to_code, preserve_code=preserve_code, glossary=glossary
+                    m_list.group(2),
+                    from_code,
+                    to_code,
+                    preserve_code=preserve_code,
+                    glossary=glossary,
+                    engine=engine,
+                    ollama_model=ollama_model,
+                    tone=tone,
                 )
                 translated_blocks += 1
                 out_lines.append(f"{m_list.group(1)}{tr}")
                 continue
 
             tr, _, _ = self.translate_safe(
-                line, from_code, to_code, preserve_code=preserve_code, glossary=glossary
+                line,
+                from_code,
+                to_code,
+                preserve_code=preserve_code,
+                glossary=glossary,
+                engine=engine,
+                ollama_model=ollama_model,
+                tone=tone,
             )
             translated_blocks += 1
             out_lines.append(tr)
