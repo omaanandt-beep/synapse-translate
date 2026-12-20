@@ -15,6 +15,7 @@ Features:
 import time
 import os
 import io
+import json
 import hashlib
 from typing import Optional
 import streamlit as st
@@ -358,7 +359,7 @@ if "pending_input_text" in st.session_state and st.session_state["pending_input_
     st.session_state["pending_input_text"] = None
 
 if "user_input_area" not in st.session_state:
-    st.session_state["user_input_area"] = "Hello, how are you today? Welcome to CodeAlpha Artificial Intelligence Internship!"
+    st.session_state["user_input_area"] = "Hello {name}! Run `npm install` or visit https://example.com to get started."
 if "translated_text" not in st.session_state:
     st.session_state["translated_text"] = ""
 if "src_select_box" not in st.session_state:
@@ -373,6 +374,14 @@ if "audio_bytes" not in st.session_state:
     st.session_state["audio_bytes"] = None
 if "last_transcribed_audio_hash" not in st.session_state:
     st.session_state["last_transcribed_audio_hash"] = None
+if "last_latency_ms" not in st.session_state:
+    st.session_state["last_latency_ms"] = None
+if "preserve_code_toggle" not in st.session_state:
+    st.session_state["preserve_code_toggle"] = True
+if "batch_results" not in st.session_state:
+    st.session_state["batch_results"] = []
+if "doc_translated" not in st.session_state:
+    st.session_state["doc_translated"] = None
 
 # TOP LUXURY NAVBAR WITH CUSTOM PURPOSE-DEFINED LOGO
 installed_count = len(registry.get_installed_codes())
@@ -386,231 +395,260 @@ if os.path.exists(LOGO_FILE):
         _b64 = base64.b64encode(_lf.read()).decode("utf-8")
         logo_src = f"data:image/svg+xml;base64,{_b64}"
 
-navbar_html = f"""<div class="hero-navbar"><div class="brand-group"><img src="{logo_src}" class="synapse-logo-svg" width="54" height="54" alt="SynapseTranslate Logo"/><div><h1 class="brand-heading">SynapseTranslate</h1><div class="brand-caption">Deep Neural Translation Studio • Privacy-First On-Device Engine • Marathi & Multilingual Pipeline</div></div></div><div><span class="neon-status-pill"><span class="pulse-dot"></span>ACTIVE • {installed_count} NEURAL MODELS LOADED</span></div></div>"""
+navbar_html = f"""<div class="hero-navbar"><div class="brand-group"><img src="{logo_src}" class="synapse-logo-svg" width="54" height="54" alt="SynapseTranslate Logo"/><div><h1 class="brand-heading">SynapseTranslate</h1><div class="brand-caption">Local-First Developer &amp; Document Localization Studio • Code-Safe • JSON / SRT / Markdown • 16 Languages</div></div></div><div><span class="neon-status-pill"><span class="pulse-dot"></span>ACTIVE • {installed_count} LOCAL MODELS</span></div></div>"""
 st.markdown(navbar_html, unsafe_allow_html=True)
 
-# INTERACTIVE PROMPT PRESET CHIPS
-st.markdown("<div style='font-size: 13px; font-weight: 700; color: #94a3b8; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;'>✨ <b>INTERACTIVE PRESET WORKBENCH:</b> <span style='font-size: 11.5px; color: #64748b; font-weight: 400;'>Click any prompt to instantly test neural pipeline</span></div>", unsafe_allow_html=True)
+# 2026 VALUE STRIP: Why use this instead of Google Translate?
+st.markdown("""
+<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+    <span class="telemetry-chip">🛡️ <b>Code &amp; Token-Safe:</b> protects <code>`code`</code>, <code>{{vars}}</code>, URLs</span>
+    <span class="telemetry-chip">🎬 <b>SRT Subtitles:</b> keeps timestamps intact</span>
+    <span class="telemetry-chip">🧩 <b>i18n JSON:</b> translates values, keeps keys</span>
+    <span class="telemetry-chip">🌍 <b>Multi-Lang Broadcast:</b> 1 input → many languages</span>
+    <span class="telemetry-chip">🔒 <b>Local-First Engine:</b> zero text leaves your PC</span>
+</div>
+""", unsafe_allow_html=True)
 
-preset_c1, preset_c2, preset_c3, preset_c4 = st.columns(4)
+# PRIMARY WORKSPACE MODES
+mode_studio, mode_docs, mode_multi, mode_hist, mode_info = st.tabs([
+    "⚡ Studio Translator",
+    "📂 File & Doc Translator",
+    "🌍 Multi-Lang Broadcast",
+    "🕒 History & Export",
+    "🗺️ Languages & Engine"
+])
 
-with preset_c1:
-    if st.button("💡 Formal Greeting", key="btn_greet", use_container_width=True):
-        st.session_state["user_input_area"] = "Good morning! It is a great pleasure to meet you today."
-        st.session_state["src_select_box"] = "en"
-        st.session_state["tgt_select_box"] = "mr"
-        st.session_state["translated_text"] = ""
-        st.session_state["audio_bytes"] = None
-        st.rerun()
+# ==============================================================================
+# MODE 1: STUDIO TRANSLATOR (Dual-pane + Code-Safe + Voice + Latency)
+# ==============================================================================
+with mode_studio:
+    st.markdown("<div style='font-size: 12.5px; font-weight: 700; color: #94a3b8; margin: 6px 0 8px 0;'>✨ <b>QUICK PRESETS:</b> <span style='color:#64748b; font-weight:400;'>Click any preset to test instantly</span></div>", unsafe_allow_html=True)
+    preset_c1, preset_c2, preset_c3, preset_c4 = st.columns(4)
 
-with preset_c2:
-    if st.button("🚩 Marathi To English", key="btn_mr", use_container_width=True):
-        st.session_state["user_input_area"] = "महाराष्ट्र आणि मुंबई हे भारताचे प्रमुख औद्योगिक केंद्र आहेत."
-        st.session_state["src_select_box"] = "mr"
-        st.session_state["tgt_select_box"] = "en"
-        st.session_state["translated_text"] = ""
-        st.session_state["audio_bytes"] = None
-        st.rerun()
+    with preset_c1:
+        if st.button("🧑‍💻 Code-Safe Dev", key="btn_dev", use_container_width=True):
+            st.session_state["user_input_area"] = "Welcome {user}! Run `git pull origin main` or check https://github.com/docs for setup."
+            st.session_state["src_select_box"] = "en"
+            st.session_state["tgt_select_box"] = "hi"
+            st.session_state["translated_text"] = ""
+            st.session_state["audio_bytes"] = None
+            st.session_state["last_latency_ms"] = None
+            st.rerun()
 
-with preset_c3:
-    if st.button("🤖 AI Innovation", key="btn_ai", use_container_width=True):
-        st.session_state["user_input_area"] = "Artificial intelligence is transforming modern technology."
-        st.session_state["src_select_box"] = "en"
-        st.session_state["tgt_select_box"] = "mr"
-        st.session_state["translated_text"] = ""
-        st.session_state["audio_bytes"] = None
-        st.rerun()
+    with preset_c2:
+        if st.button("🚩 Marathi → English", key="btn_mr", use_container_width=True):
+            st.session_state["user_input_area"] = "महाराष्ट्र आणि मुंबई हे भारताचे प्रमुख औद्योगिक केंद्र आहेत."
+            st.session_state["src_select_box"] = "mr"
+            st.session_state["tgt_select_box"] = "en"
+            st.session_state["translated_text"] = ""
+            st.session_state["audio_bytes"] = None
+            st.session_state["last_latency_ms"] = None
+            st.rerun()
 
-with preset_c4:
-    if st.button("🚆 Travel Query", key="btn_travel", use_container_width=True):
-        st.session_state["user_input_area"] = "Where is the nearest railway station and how can I buy a ticket?"
-        st.session_state["src_select_box"] = "en"
-        st.session_state["tgt_select_box"] = "mr"
-        st.session_state["translated_text"] = ""
-        st.session_state["audio_bytes"] = None
-        st.rerun()
+    with preset_c3:
+        if st.button("🤖 AI → Marathi", key="btn_ai", use_container_width=True):
+            st.session_state["user_input_area"] = "Artificial intelligence is transforming modern technology."
+            st.session_state["src_select_box"] = "en"
+            st.session_state["tgt_select_box"] = "mr"
+            st.session_state["translated_text"] = ""
+            st.session_state["audio_bytes"] = None
+            st.session_state["last_latency_ms"] = None
+            st.rerun()
 
-st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    with preset_c4:
+        if st.button("🚆 Travel Query", key="btn_travel", use_container_width=True):
+            st.session_state["user_input_area"] = "Where is the nearest railway station and how can I buy a ticket?"
+            st.session_state["src_select_box"] = "en"
+            st.session_state["tgt_select_box"] = "es"
+            st.session_state["translated_text"] = ""
+            st.session_state["audio_bytes"] = None
+            st.session_state["last_latency_ms"] = None
+            st.rerun()
 
-# MAIN DUAL TRANSLATION WORKBENCH
-col_src, col_mid, col_tgt = st.columns([5, 1, 5])
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-# LEFT PANEL: Source Language & Input Area
-with col_src:
-    st.markdown("<div class='pod-header-title'><span>SOURCE LANGUAGE</span></div>", unsafe_allow_html=True)
-    src_options = {"auto": "✨ Auto Detect Language"}
-    src_options.update(REQUESTED_LANGUAGES)
-    src_keys = list(src_options.keys())
+    # Dual Pane Layout (Swap neatly in center — primary Translate button gets full width below so it NEVER clips!)
+    col_src, col_mid, col_tgt = st.columns([5, 0.85, 5])
 
-    selected_src = st.selectbox(
-        "Select Source",
-        options=src_keys,
-        format_func=lambda x: src_options[x],
-        key="src_select_box",
-        label_visibility="collapsed"
-    )
+    with col_src:
+        st.markdown("<div class='pod-header-title'><span>SOURCE LANGUAGE</span></div>", unsafe_allow_html=True)
+        src_options = {"auto": "✨ Auto Detect Language"}
+        src_options.update(REQUESTED_LANGUAGES)
+        src_keys = list(src_options.keys())
 
-    # Input Text Widget
-    input_text = st.text_area(
-        "Input Text",
-        placeholder="Type, paste, or use the microphone below...",
-        height=240,
-        key="user_input_area",
-        label_visibility="collapsed"
-    )
+        selected_src = st.selectbox(
+            "Select Source",
+            options=src_keys,
+            format_func=lambda x: src_options[x],
+            key="src_select_box",
+            label_visibility="collapsed"
+        )
 
-    # Real-Time Telemetry Bar
-    char_count = len(input_text)
-    word_count = len(input_text.split()) if input_text.strip() else 0
-    reading_seconds = max(1, round(word_count / 3)) if word_count > 0 else 0
+        input_text = st.text_area(
+            "Input Text",
+            placeholder="Type, paste docs/code strings, or use voice dictation below...",
+            height=225,
+            key="user_input_area",
+            label_visibility="collapsed"
+        )
 
-    col_meta1, col_meta2 = st.columns([3, 1])
-    with col_meta1:
-        st.markdown(f"""
-        <div style="margin-top: 8px;">
-            <span class="telemetry-chip">CHARS: <span class="telemetry-val">{char_count}</span></span>
-            <span class="telemetry-chip">WORDS: <span class="telemetry-val">{word_count}</span></span>
-            <span class="telemetry-chip">READ: <span class="telemetry-val">~{reading_seconds}s</span></span>
-        </div>
-        """, unsafe_allow_html=True)
-        if selected_src == "auto" and st.session_state.get("detected_lang_label"):
-            st.markdown(f"<div style='font-size: 12px; color: #818cf8; margin-top: 5px; font-weight: 600;'>Detected: <b>{st.session_state['detected_lang_label']}</b></div>", unsafe_allow_html=True)
-    with col_meta2:
+    with col_mid:
+        st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+        if st.button("⇄", help="Swap Source and Target Languages", key="swap_btn", use_container_width=True):
+            if selected_src != "auto":
+                curr_in = st.session_state.get("user_input_area", "")
+                curr_out = st.session_state.get("translated_text", "")
+                old_src = st.session_state.get("src_select_box", "en")
+                old_tgt = st.session_state.get("tgt_select_box", "mr")
+                st.session_state["src_select_box"] = old_tgt
+                st.session_state["tgt_select_box"] = old_src
+                st.session_state["pending_input_text"] = curr_out
+                st.session_state["translated_text"] = curr_in
+                st.session_state["audio_bytes"] = None
+                st.session_state["last_latency_ms"] = None
+                st.rerun()
+
+    with col_tgt:
+        st.markdown("<div class='pod-header-title'><span>TARGET LANGUAGE</span></div>", unsafe_allow_html=True)
+        tgt_options = {k: v for k, v in REQUESTED_LANGUAGES.items() if k != selected_src}
+        tgt_keys = list(tgt_options.keys())
+
+        selected_tgt = st.selectbox(
+            "Select Target",
+            options=tgt_keys,
+            format_func=lambda x: tgt_options[x],
+            key="tgt_select_box",
+            label_visibility="collapsed"
+        )
+
+    # DEDICATED FULL-WIDTH ACTION BAR (fixes 'Tr...' clipping on every screen size!)
+    bar_c1, bar_c2, bar_c3 = st.columns([2.4, 2.2, 1.2])
+    with bar_c1:
+        preserve_code = st.toggle(
+            "🛡️ Code & Token-Safe Mode",
+            value=st.session_state.get("preserve_code_toggle", True),
+            key="preserve_code_toggle",
+            help="Preserves `inline code`, ```code blocks```, {variables}, {{templates}}, URLs, and emails."
+        )
+    with bar_c2:
+        translate_clicked = st.button("⚡ Translate Now", type="primary", key="trans_btn", use_container_width=True)
+    with bar_c3:
         if st.button("🗑️ Clear", key="clear_in_btn", use_container_width=True):
             st.session_state["pending_input_text"] = ""
             st.session_state["translated_text"] = ""
             st.session_state["detected_lang_label"] = None
             st.session_state["audio_bytes"] = None
             st.session_state["last_transcribed_audio_hash"] = None
+            st.session_state["last_latency_ms"] = None
             st.rerun()
 
-    # 🎙️ SPEECH-TO-TEXT MICROPHONE RECORDER FOR ALL LANGUAGES
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-    with st.expander("🎙️ Speak to Translate (Voice Dictation)", expanded=False):
-        dict_lang_code = selected_src if selected_src != "auto" else "en"
-        st.markdown(f"<small style='color: #94a3b8;'>Record your voice in <b>{REQUESTED_LANGUAGES.get(dict_lang_code, dict_lang_code)}</b> to transcribe automatically:</small>", unsafe_allow_html=True)
-        voice_input = st.audio_input("Record Speech", key="mic_recorder", label_visibility="collapsed")
-        if voice_input is not None:
-            audio_bytes = voice_input.getvalue()
-            audio_hash = hashlib.md5(audio_bytes).hexdigest()
-            if st.session_state.get("last_transcribed_audio_hash") != audio_hash:
-                with st.spinner("🎙️ Transcribing spoken speech..."):
-                    transcribed = transcribe_speech_audio(audio_bytes, dict_lang_code)
-                    st.session_state["last_transcribed_audio_hash"] = audio_hash
-                    if transcribed:
-                        st.session_state["pending_input_text"] = transcribed
-                        st.session_state["auto_trigger_translate"] = True
-                        st.session_state["last_transcribed_text"] = transcribed
-                        st.rerun()
-                    else:
-                        st.info("No speech detected. Please speak clearly into your microphone.")
+    # TRANSLATION PROCESSING
+    auto_trigger = st.session_state.pop("auto_trigger_translate", False)
+    if translate_clicked or auto_trigger:
+        raw_input = st.session_state.get("user_input_area", "")
+        if not raw_input or not raw_input.strip():
+            st.warning("Please enter some text to translate.")
+        else:
+            active_source = selected_src
+            if active_source == "auto":
+                detected = translator.detect_language(raw_input)
+                if detected:
+                    active_source = detected
+                    st.session_state["detected_lang_label"] = REQUESTED_LANGUAGES.get(detected, detected)
+                else:
+                    st.error("Could not automatically determine language. Please select source language manually.")
+                    st.stop()
 
-# CENTER INTERACTIVE ACTION COLUMN
-with col_mid:
-    st.markdown("<div style='height: 48px;'></div>", unsafe_allow_html=True)
-    
-    # ⇄ Swap Button (Instantly swaps languages and contents)
-    if st.button("⇄", help="Swap Source and Target Languages", key="swap_btn", use_container_width=True):
-        if selected_src != "auto":
-            curr_in = st.session_state.get("user_input_area", "")
-            curr_out = st.session_state.get("translated_text", "")
-            old_src = st.session_state.get("src_select_box", "en")
-            old_tgt = st.session_state.get("tgt_select_box", "mr")
-            
-            st.session_state["src_select_box"] = old_tgt
-            st.session_state["tgt_select_box"] = old_src
-            st.session_state["pending_input_text"] = curr_out
-            st.session_state["translated_text"] = curr_in
-            st.session_state["audio_bytes"] = None
-            st.rerun()
+            with st.spinner(f"Translating {REQUESTED_LANGUAGES.get(active_source, active_source)} → {REQUESTED_LANGUAGES.get(selected_tgt, selected_tgt)}..."):
+                try:
+                    translated_output, route, elapsed_ms = translator.translate_safe(
+                        raw_input, active_source, selected_tgt, preserve_code=preserve_code
+                    )
+                    st.session_state["translated_text"] = translated_output
+                    st.session_state["last_latency_ms"] = elapsed_ms
+                    st.session_state["audio_bytes"] = None
 
-    st.markdown("<div style='height: 40px;'></div>", unsafe_allow_html=True)
-    translate_clicked = st.button("Translate", type="primary", key="trans_btn", use_container_width=True)
+                    st.session_state["history"].insert(0, {
+                        "time": time.strftime("%H:%M:%S"),
+                        "mode": "Code-Safe" if preserve_code else "Standard",
+                        "latency_ms": elapsed_ms,
+                        "from": REQUESTED_LANGUAGES.get(active_source, active_source),
+                        "to": REQUESTED_LANGUAGES.get(selected_tgt, selected_tgt),
+                        "src_code": active_source,
+                        "tgt_code": selected_tgt,
+                        "src": raw_input,
+                        "trans": translated_output
+                    })
+                    st.session_state["history"] = st.session_state["history"][:25]
+                except TranslationError as te:
+                    st.error(f"Translation Error: {te}")
+                except Exception as e:
+                    st.error(f"Unexpected Error: {e}")
 
-# TARGET LANGUAGE SELECTION & OUTPUT PANEL
-with col_tgt:
-    st.markdown("<div class='pod-header-title'><span>TARGET LANGUAGE</span></div>", unsafe_allow_html=True)
-    tgt_options = {k: v for k, v in REQUESTED_LANGUAGES.items() if k != selected_src}
-    tgt_keys = list(tgt_options.keys())
+    # Render Source Telemetry + Voice Dictation
+    with col_src:
+        char_count = len(input_text)
+        word_count = len(input_text.split()) if input_text.strip() else 0
+        reading_seconds = max(1, round(word_count / 3)) if word_count > 0 else 0
+        st.markdown(f"""
+        <div style="margin-top: 6px;">
+            <span class="telemetry-chip">CHARS: <span class="telemetry-val">{char_count}</span></span>
+            <span class="telemetry-chip">WORDS: <span class="telemetry-val">{word_count}</span></span>
+            <span class="telemetry-chip">READ: <span class="telemetry-val">~{reading_seconds}s</span></span>
+        </div>
+        """, unsafe_allow_html=True)
+        if selected_src == "auto" and st.session_state.get("detected_lang_label"):
+            st.markdown(f"<div style='font-size: 12px; color: #818cf8; margin-top: 4px; font-weight: 600;'>Detected: <b>{st.session_state['detected_lang_label']}</b></div>", unsafe_allow_html=True)
 
-    selected_tgt = st.selectbox(
-        "Select Target",
-        options=tgt_keys,
-        format_func=lambda x: tgt_options[x],
-        key="tgt_select_box",
-        label_visibility="collapsed"
-    )
+        with st.expander("🎙️ Speak to Translate (Voice Dictation)", expanded=False):
+            dict_lang_code = selected_src if selected_src != "auto" else "en"
+            st.markdown(f"<small style='color: #94a3b8;'>Record your voice in <b>{REQUESTED_LANGUAGES.get(dict_lang_code, dict_lang_code)}</b> (uses cloud speech recognition):</small>", unsafe_allow_html=True)
+            voice_input = st.audio_input("Record Speech", key="mic_recorder", label_visibility="collapsed")
+            if voice_input is not None:
+                audio_bytes = voice_input.getvalue()
+                audio_hash = hashlib.md5(audio_bytes).hexdigest()
+                if st.session_state.get("last_transcribed_audio_hash") != audio_hash:
+                    with st.spinner("🎙️ Transcribing spoken speech..."):
+                        transcribed = transcribe_speech_audio(audio_bytes, dict_lang_code)
+                        st.session_state["last_transcribed_audio_hash"] = audio_hash
+                        if transcribed:
+                            st.session_state["pending_input_text"] = transcribed
+                            st.session_state["auto_trigger_translate"] = True
+                            st.session_state["last_transcribed_text"] = transcribed
+                            st.rerun()
+                        else:
+                            st.info("No speech detected. Please speak clearly into your microphone.")
 
-# TRANSLATION PROCESSING (Zero-lag immediate execution)
-auto_trigger = st.session_state.pop("auto_trigger_translate", False)
-if translate_clicked or auto_trigger:
-    raw_input = st.session_state.get("user_input_area", "")
-    if not raw_input or not raw_input.strip():
-        st.warning("Please enter some text to translate.")
-    else:
-        active_source = selected_src
-        if active_source == "auto":
-            detected = translator.detect_language(raw_input)
-            if detected:
-                active_source = detected
-                st.session_state["detected_lang_label"] = REQUESTED_LANGUAGES.get(detected, detected)
-            else:
-                st.error("Could not automatically determine language. Please select source language manually.")
-                st.stop()
+    # Render Output Pane + Route / Latency / Actions
+    with col_tgt:
+        actual_src = selected_src
+        if actual_src == "auto" and st.session_state.get("detected_lang_label"):
+            matching = [k for k, v in REQUESTED_LANGUAGES.items() if v == st.session_state["detected_lang_label"]]
+            if matching:
+                actual_src = matching[0]
 
-        with st.spinner(f"Translating {REQUESTED_LANGUAGES.get(active_source, active_source)} → {REQUESTED_LANGUAGES.get(selected_tgt, selected_tgt)}..."):
-            try:
-                translated_output, route = translator.translate(raw_input, active_source, selected_tgt)
-                st.session_state["translated_text"] = translated_output
-                st.session_state["audio_bytes"] = None
-                
-                # Append to history
-                st.session_state["history"].insert(0, {
-                    "time": time.strftime("%H:%M:%S"),
-                    "from": REQUESTED_LANGUAGES.get(active_source, active_source),
-                    "to": REQUESTED_LANGUAGES.get(selected_tgt, selected_tgt),
-                    "src_code": active_source,
-                    "tgt_code": selected_tgt,
-                    "src": raw_input,
-                    "trans": translated_output
-                })
-                st.session_state["history"] = st.session_state["history"][:10]
-            except TranslationError as te:
-                st.error(f"Translation Error: {te}")
-            except Exception as e:
-                st.error(f"Unexpected Error: {e}")
+        badge_label, badge_desc = registry.get_route_description(actual_src, selected_tgt)
+        badge_css = "badge-direct-lux" if "Direct" in badge_label else "badge-pivot-lux"
 
-# OUTPUT TEXT DISPLAY & ACTION TOOLBAR
-with col_tgt:
-    actual_src = selected_src
-    if actual_src == "auto" and st.session_state.get("detected_lang_label"):
-        matching = [k for k, v in REQUESTED_LANGUAGES.items() if v == st.session_state["detected_lang_label"]]
-        if matching:
-            actual_src = matching[0]
-    
-    badge_label, badge_desc = registry.get_route_description(actual_src, selected_tgt)
-    badge_css = "badge-direct-lux" if "Direct" in badge_label else "badge-pivot-lux"
+        st.text_area(
+            "Translation Output",
+            value=st.session_state.get("translated_text", ""),
+            placeholder="Code-safe neural translation will appear here instantly...",
+            height=225,
+            label_visibility="collapsed"
+        )
 
-    # Display translated output
-    st.text_area(
-        "Translation Output",
-        value=st.session_state.get("translated_text", ""),
-        placeholder="Neural translation will appear here instantly...",
-        height=240,
-        label_visibility="collapsed"
-    )
+        latency_html = ""
+        if st.session_state.get("last_latency_ms") is not None:
+            latency_html = f" <span class='telemetry-chip'>⚡ <span class='telemetry-val'>{st.session_state['last_latency_ms']} ms</span></span>"
 
-    # Bottom Studio Action Bar
-    col_out_info, col_out_actions = st.columns([1, 1])
-    with col_out_info:
-        st.markdown(f"<span class='{badge_css}'>● {badge_label}</span>", unsafe_allow_html=True)
-        st.markdown(f"<div style='font-size: 11px; color: #94a3b8; margin-top: 4px;'>{badge_desc}</div>", unsafe_allow_html=True)
-    with col_out_actions:
+        st.markdown(f"<div style='margin-top:6px;'><span class='{badge_css}'>● {badge_label}</span>{latency_html}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size: 11px; color: #94a3b8; margin-top: 3px;'>{badge_desc}</div>", unsafe_allow_html=True)
+
         curr_trans = st.session_state.get("translated_text", "")
         if curr_trans:
             act_c1, act_c2, act_c3 = st.columns([1, 1, 1])
             with act_c1:
-                # Authentic Voice Pronunciation with Autoplay
                 if st.button("🔊 Voice", key="voice_btn", use_container_width=True):
                     with st.spinner("Synthesizing..."):
                         audio_data = generate_voice_audio(curr_trans, selected_tgt)
@@ -621,110 +659,294 @@ with col_tgt:
                             st.error("Audio generation failed.")
             with act_c2:
                 st.download_button(
-                    label="📥 Save",
+                    label="📥 Save .txt",
                     data=curr_trans,
                     file_name=f"translation_{actual_src}_{selected_tgt}.txt",
                     mime="text/plain",
                     use_container_width=True
                 )
             with act_c3:
-                if st.button("Clear", key="clear_out_btn", use_container_width=True):
+                if st.button("🧹 Clear Out", key="clear_out_btn", use_container_width=True):
                     st.session_state["translated_text"] = ""
                     st.session_state["audio_bytes"] = None
+                    st.session_state["last_latency_ms"] = None
                     st.rerun()
 
-    # Audio Player Render with Autoplay
-    if st.session_state.get("audio_bytes"):
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-        st.audio(st.session_state["audio_bytes"], format="audio/mp3", autoplay=True)
+        if st.session_state.get("audio_bytes"):
+            st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+            st.audio(st.session_state["audio_bytes"], format="audio/mp3", autoplay=True)
 
-# INTERACTIVE TABBED EXPLORATION SUITE
-st.markdown("<div style='height: 25px;'></div>", unsafe_allow_html=True)
-tab_hist, tab_matrix, tab_features, tab_privacy = st.tabs([
-    "🕒 Recent Session History",
-    "🗺️ Supported Languages (16)",
-    "⚡ Architecture & Features",
-    "🔒 Air-Gapped Privacy Guarantee"
-])
 
-# Tab 1: Translation History
-with tab_hist:
-    if st.session_state.get("history"):
-        st.markdown("<div style='font-size: 13px; color: #94a3b8; margin-bottom: 12px;'>Translations saved automatically in this session:</div>", unsafe_allow_html=True)
-        for idx, item in enumerate(st.session_state["history"]):
+# ==============================================================================
+# MODE 2: FILE & DOCUMENT TRANSLATOR (.json / .srt / .md / .txt)
+# ==============================================================================
+with mode_docs:
+    st.markdown("### 📂 Local File & Document Localization")
+    st.markdown(
+        "<div style='color:#94a3b8; font-size:13.5px; margin-bottom:14px;'>"
+        "Upload <b>.json</b> (i18n keys stay untouched), <b>.srt</b> (video subtitle timestamps stay untouched), "
+        "<b>.md</b> (code blocks stay untouched), or <b>.txt</b> documents — translated 100% locally."
+        "</div>",
+        unsafe_allow_html=True
+    )
+
+    dc1, dc2, dc3 = st.columns([2, 2, 1.5])
+    with dc1:
+        doc_src = st.selectbox(
+            "File Source Language",
+            options=list(REQUESTED_LANGUAGES.keys()),
+            format_func=lambda x: REQUESTED_LANGUAGES[x],
+            index=0,
+            key="doc_src_lang"
+        )
+    with dc2:
+        doc_tgt = st.selectbox(
+            "File Target Language",
+            options=[k for k in REQUESTED_LANGUAGES.keys() if k != doc_src],
+            format_func=lambda x: REQUESTED_LANGUAGES[x],
+            key="doc_tgt_lang"
+        )
+    with dc3:
+        doc_safe = st.checkbox("Protect code/vars", value=True, key="doc_protect_code")
+
+    uploaded = st.file_uploader(
+        "Upload a .txt, .md, .srt, or .json file",
+        type=["txt", "md", "srt", "json"],
+        key="doc_uploader"
+    )
+
+    if uploaded is not None:
+        raw_content = uploaded.getvalue().decode("utf-8", errors="replace")
+        ext = os.path.splitext(uploaded.name)[1].lower()
+        base_name = os.path.splitext(uploaded.name)[0]
+
+        st.markdown(f"<span class='telemetry-chip'>FILE: <span class='telemetry-val'>{uploaded.name}</span></span> <span class='telemetry-chip'>SIZE: <span class='telemetry-val'>{len(raw_content)} chars</span></span>", unsafe_allow_html=True)
+
+        if st.button("🚀 Translate File Locally", type="primary", key="translate_doc_btn"):
+            with st.spinner(f"Translating {uploaded.name} → {REQUESTED_LANGUAGES.get(doc_tgt, doc_tgt)}..."):
+                try:
+                    if ext == ".json":
+                        out_text, count, elapsed_ms = translator.translate_json_content(
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe
+                        )
+                        unit_label = "JSON values"
+                        mime = "application/json"
+                    elif ext == ".srt":
+                        out_text, count, elapsed_ms = translator.translate_srt_content(
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe
+                        )
+                        unit_label = "subtitle cues"
+                        mime = "text/plain"
+                    else:
+                        out_text, count, elapsed_ms = translator.translate_markdown_content(
+                            raw_content, doc_src, doc_tgt, preserve_code=doc_safe
+                        )
+                        unit_label = "lines/blocks"
+                        mime = "text/markdown" if ext == ".md" else "text/plain"
+
+                    st.session_state["doc_translated"] = {
+                        "name": f"{base_name}_{doc_tgt}{ext}",
+                        "original": raw_content,
+                        "translated": out_text,
+                        "count": count,
+                        "unit": unit_label,
+                        "elapsed_ms": elapsed_ms,
+                        "mime": mime,
+                    }
+                except json.JSONDecodeError as je:
+                    st.error(f"Invalid JSON file: {je}")
+                except Exception as ex:
+                    st.error(f"Document Translation Error: {ex}")
+
+        doc_res = st.session_state.get("doc_translated")
+        if doc_res:
+            st.success(f"Translated **{doc_res['count']} {doc_res['unit']}** in **{doc_res['elapsed_ms']} ms** locally!")
+            p1, p2 = st.columns(2)
+            with p1:
+                st.text_area("Original Preview", value=doc_res["original"], height=260, key="doc_orig_prev")
+            with p2:
+                st.text_area("Translated Preview", value=doc_res["translated"], height=260, key="doc_tr_prev")
+            st.download_button(
+                label=f"📥 Download {doc_res['name']}",
+                data=doc_res["translated"],
+                file_name=doc_res["name"],
+                mime=doc_res["mime"],
+                type="primary",
+                key="doc_download_btn"
+            )
+    else:
+        st.info("Tip: Try uploading an `en.json` localization file, a YouTube `.srt` subtitle file, or a `README.md` to see structure-preserving translation in action.")
+
+
+# ==============================================================================
+# MODE 3: MULTI-LANGUAGE BROADCAST (1 source → up to 6 targets at once)
+# ==============================================================================
+with mode_multi:
+    st.markdown("### 🌍 Multi-Language Broadcast")
+    st.markdown(
+        "<div style='color:#94a3b8; font-size:13.5px; margin-bottom:14px;'>"
+        "Translate one announcement, app UI label, or video caption into <b>multiple languages simultaneously</b> and download everything as a single JSON bundle."
+        "</div>",
+        unsafe_allow_html=True
+    )
+
+    mc1, mc2 = st.columns([1.4, 3])
+    with mc1:
+        multi_src = st.selectbox(
+            "Source Language",
+            options=list(REQUESTED_LANGUAGES.keys()),
+            format_func=lambda x: REQUESTED_LANGUAGES[x],
+            index=0,
+            key="multi_src_lang"
+        )
+    with mc2:
+        available_targets = [k for k in REQUESTED_LANGUAGES.keys() if k != multi_src]
+        default_targets = [c for c in ["hi", "mr", "es", "fr"] if c in available_targets]
+        multi_tgts = st.multiselect(
+            "Target Languages (pick up to 6)",
+            options=available_targets,
+            default=default_targets,
+            max_selections=6,
+            format_func=lambda x: REQUESTED_LANGUAGES[x],
+            key="multi_tgt_langs"
+        )
+
+    multi_text = st.text_area(
+        "Source Message / UI String",
+        value="New release v2.0 is live! Check {link} for full changelog.",
+        height=110,
+        key="multi_input_text"
+    )
+    multi_safe = st.checkbox("🛡️ Protect code, {variables}, and URLs", value=True, key="multi_protect_code")
+
+    if st.button("⚡ Translate to All Selected Languages", type="primary", key="multi_run_btn"):
+        if not multi_text.strip():
+            st.warning("Please enter text to broadcast.")
+        elif not multi_tgts:
+            st.warning("Please select at least one target language.")
+        else:
+            with st.spinner(f"Translating into {len(multi_tgts)} languages locally..."):
+                st.session_state["batch_results"] = translator.translate_batch(
+                    multi_text, multi_src, multi_tgts, preserve_code=multi_safe
+                )
+
+    batch_res = st.session_state.get("batch_results", [])
+    if batch_res:
+        cols = st.columns(2)
+        bundle = {multi_src: multi_text}
+        for i, item in enumerate(batch_res):
+            with cols[i % 2]:
+                if item["error"]:
+                    st.error(f"**{item['name']}** — {item['error']}")
+                else:
+                    bundle[item["code"]] = item["translation"]
+                    st.markdown(f"""
+                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(99, 102, 241, 0.28); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                            <span style="font-weight:800; color:#38bdf8; font-size:13px;">{item['name']} ({item['code'].upper()})</span>
+                            <span style="color:#34d399; font-family:monospace; font-size:11px;">{item['elapsed_ms']} ms</span>
+                        </div>
+                        <div style="color:#f1f5f9; font-size:14px; line-height:1.5;">{item['translation']}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+        st.download_button(
+            label="📥 Download All as JSON Bundle",
+            data=json.dumps(bundle, ensure_ascii=False, indent=2),
+            file_name="synapse_multilang_bundle.json",
+            mime="application/json",
+            key="multi_download_btn"
+        )
+
+
+# ==============================================================================
+# MODE 4: HISTORY & EXPORT
+# ==============================================================================
+with mode_hist:
+    hist_items = st.session_state.get("history", [])
+    if hist_items:
+        hc1, hc2, hc3 = st.columns([3, 1.2, 1])
+        with hc1:
+            st.markdown(f"<div style='font-size: 13px; color: #94a3b8; margin-top: 6px;'><b>{len(hist_items)}</b> translations recorded in this session:</div>", unsafe_allow_html=True)
+        with hc2:
+            st.download_button(
+                "📥 Export JSON",
+                data=json.dumps(hist_items, ensure_ascii=False, indent=2),
+                file_name="synapse_history.json",
+                mime="application/json",
+                use_container_width=True,
+                key="export_hist_btn"
+            )
+        with hc3:
+            if st.button("🗑️ Clear All", key="clear_hist_btn", use_container_width=True):
+                st.session_state["history"] = []
+                st.rerun()
+
+        for idx, item in enumerate(hist_items):
+            lat = f" • {item['latency_ms']} ms" if item.get("latency_ms") else ""
+            mode_tag = f" • {item['mode']}" if item.get("mode") else ""
             st.markdown(f"""
-            <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px 18px; margin-bottom: 12px;">
+            <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-weight: 800; color: #38bdf8; font-size: 13px;">{item['from']} → {item['to']}</span>
-                    <span style="color: #64748b; font-size: 11px; font-family: monospace;">{item['time']}</span>
+                    <span style="font-weight: 800; color: #38bdf8; font-size: 13px;">{item['from']} → {item['to']}{mode_tag}</span>
+                    <span style="color: #64748b; font-size: 11px; font-family: monospace;">{item['time']}{lat}</span>
                 </div>
                 <div style="color: #cbd5e1; font-size: 13.5px; margin-bottom: 4px;"><b>Source:</b> {item['src']}</div>
                 <div style="color: #c084fc; font-size: 13.5px;"><b>Result:</b> {item['trans']}</div>
             </div>
             """, unsafe_allow_html=True)
-            if st.button(f"Load into Editor #{idx+1}", key=f"load_h_{idx}"):
+            if st.button(f"Load into Studio #{idx+1}", key=f"load_h_{idx}"):
                 st.session_state["pending_input_text"] = item["src"]
                 st.session_state["translated_text"] = item["trans"]
                 st.session_state["src_select_box"] = item.get("src_code", "en")
                 st.session_state["tgt_select_box"] = item.get("tgt_code", "mr")
                 st.session_state["audio_bytes"] = None
+                st.session_state["last_latency_ms"] = item.get("latency_ms")
                 st.rerun()
     else:
-        st.info("No translations performed in this session yet. Translate any text above to see your history log here.")
+        st.info("No translations performed in this session yet. Translate text in Studio Translator to track & export your history here.")
 
-# Tab 2: Language Matrix
-with tab_matrix:
-    st.markdown("### 16 Verified Offline Language Routes")
-    st.markdown("All supported languages operate using verified local neural models and Indic cognate transfer:")
+
+# ==============================================================================
+# MODE 5: LANGUAGES, ARCHITECTURE & PRIVACY
+# ==============================================================================
+with mode_info:
+    st.markdown("### 🗺️ 16 Supported Local Language Routes")
     grid_cols = st.columns(4)
     for i, (code, name) in enumerate(REQUESTED_LANGUAGES.items()):
-        col_target = grid_cols[i % 4]
-        with col_target:
+        with grid_cols[i % 4]:
             st.markdown(f"""
-            <div style="background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); padding: 12px 16px; border-radius: 12px; margin-bottom: 10px;">
+            <div style="background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); padding: 11px 14px; border-radius: 12px; margin-bottom: 10px;">
                 <span style="color: #38bdf8; font-family: monospace; font-size: 12px; font-weight: 800;">{code.upper()}</span> • <span style="font-size: 13.5px; font-weight: 600;">{name}</span>
             </div>
             """, unsafe_allow_html=True)
 
-# Tab 3: Architecture & Features
-with tab_features:
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
     f_c1, f_c2 = st.columns(2)
     with f_c1:
         st.markdown("""
         <div style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 16px; padding: 18px 22px;">
-            <h4 style="color: #38bdf8; margin: 0 0 8px 0;">⚡ OpenNMT & CTranslate2 Engine</h4>
+            <h4 style="color: #38bdf8; margin: 0 0 8px 0;">⚡ Developer &amp; Document Engine</h4>
             <p style="color: #94a3b8; font-size: 13px; line-height: 1.6; margin: 0;">
-                Employs optimized quantized integer models running locally on CPU. Delivers sub-second neural inference without GPU or cloud latency.
+                Built on Argos Translate (OpenNMT + CTranslate2) with a single-pass token-protection layer for code blocks, placeholders, URLs, JSON keys, and SRT timestamps.
             </p>
         </div>
         """, unsafe_allow_html=True)
     with f_c2:
         st.markdown("""
-        <div style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 16px; padding: 18px 22px;">
-            <h4 style="color: #c084fc; margin: 0 0 8px 0;">🎙️ Bi-Directional Speech Synthesis</h4>
-            <p style="color: #94a3b8; font-size: 13px; line-height: 1.6; margin: 0;">
-                Features both Voice Dictation (Speak-to-Text) and natural Voice Pronunciation (Text-to-Speech) for seamless multi-sensory translation.
+        <div style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 16px; padding: 18px 22px;">
+            <h4 style="color: #34d399; margin: 0 0 8px 0;">🛡️ Privacy Boundaries</h4>
+            <p style="color: #cbd5e1; font-size: 13px; line-height: 1.6; margin: 0;">
+                • <b>Text, JSON, SRT &amp; Docs:</b> 100% on-device local CPU execution.<br>
+                • <b>Voice Dictation &amp; TTS:</b> Hybrid enhancement with local fallback.
             </p>
         </div>
         """, unsafe_allow_html=True)
-
-# Tab 4: Privacy & Security
-with tab_privacy:
-    st.markdown("""
-    <div style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 16px; padding: 18px 22px;">
-        <h4 style="color: #34d399; margin: 0 0 8px 0;">🛡️ Privacy-First Architecture & Data Security</h4>
-        <p style="color: #cbd5e1; font-size: 13.5px; line-height: 1.7; margin: 0;">
-            • <b>On-Device Neural Translation:</b> Text translation never leaves your computer; all CTranslate2 neural models execute on local CPU.<br>
-            • <b>Zero Text Logging:</b> No input text, confidential documents, or translation outputs are stored on remote servers.<br>
-            • <b>Hybrid Voice Engine:</b> Core text translation is 100% offline; voice dictation and speech playback provide hybrid multi-accent voice enhancement with local system fallback.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
 
 # Sleek Minimalist Footer
 st.markdown("---")
 st.markdown("""
 <div style='text-align: center; color: #64748b; font-size: 12.5px; padding-bottom: 10px;'>
-    SynapseTranslate • Deep Neural Translation Studio • Privacy-First On-Device AI Engine
+    SynapseTranslate • Local-First Developer &amp; Document Localization Studio
 </div>
 """, unsafe_allow_html=True)

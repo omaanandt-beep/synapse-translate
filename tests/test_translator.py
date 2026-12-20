@@ -4,8 +4,14 @@ tests/test_translator.py
 Unit tests for OfflineTranslator logic, validation, chunking, and language detection.
 """
 
+import json
 import pytest
-from translator import OfflineTranslator, TranslationError
+from translator import (
+    OfflineTranslator,
+    TranslationError,
+    protect_tokens,
+    restore_tokens,
+)
 
 
 @pytest.fixture
@@ -49,4 +55,65 @@ def test_local_language_detection(translator):
 
     # Extremely short string should return None (avoid false guessing)
     assert translator.detect_language("hi") is None
+
+
+def test_protect_and_restore_tokens():
+    """Code blocks, inline code, URLs, emails, and template vars must survive round-trip."""
+    sample = "Hi {user}, run `npm start` or visit https://example.com or email dev@site.io"
+    protected, token_map = protect_tokens(sample)
+    assert "{user}" not in protected
+    assert "`npm start`" not in protected
+    assert "https://example.com" not in protected
+    assert "dev@site.io" not in protected
+
+    # Simulate a translator that lowercases/spaces a placeholder
+    noisy = protected.replace("ZXQ0XZ", "zxq 0 xz")
+    restored = restore_tokens(noisy, token_map)
+    assert restored == sample
+
+
+def test_translate_json_preserves_keys_and_types(translator, monkeypatch):
+    """JSON localization must translate only string values and keep keys/numbers/booleans intact."""
+    monkeypatch.setattr(translator, "translate", lambda text, src, tgt: (f"[{tgt}] {text}", "direct"))
+    raw = json.dumps({"greeting": "Hello {name}", "meta": {"version": 2, "active": True}})
+    out_str, count, elapsed = translator.translate_json_content(raw, "en", "hi")
+    parsed = json.loads(out_str)
+    assert count == 1
+    assert elapsed >= 1
+    assert parsed["greeting"] == "[hi] Hello {name}"
+    assert parsed["meta"] == {"version": 2, "active": True}
+
+
+def test_translate_srt_preserves_timestamps(translator, monkeypatch):
+    """SRT subtitle translation must preserve cue numbers and exact timestamps."""
+    monkeypatch.setattr(translator, "translate", lambda text, src, tgt: (f"[{tgt}] {text}", "direct"))
+    srt = "1\n00:00:01,000 --> 00:00:04,000\nHello world\n\n2\n00:00:05,000 --> 00:00:08,000\nWelcome back"
+    out_srt, cues, elapsed = translator.translate_srt_content(srt, "en", "es")
+    assert cues == 2
+    assert elapsed >= 1
+    assert "00:00:01,000 --> 00:00:04,000" in out_srt
+    assert "[es] Hello world" in out_srt
+    assert "[es] Welcome back" in out_srt
+
+
+def test_translate_markdown_skips_code_fences(translator, monkeypatch):
+    """Markdown translation must preserve fenced code blocks verbatim."""
+    monkeypatch.setattr(translator, "translate", lambda text, src, tgt: (f"[{tgt}] {text}", "direct"))
+    md = "# Title\n\n```python\nprint('hello')\n```\n\nBody text"
+    out_md, blocks, _ = translator.translate_markdown_content(md, "en", "fr")
+    assert blocks == 2
+    assert "# [fr] Title" in out_md
+    assert "print('hello')" in out_md
+    assert "[fr] print" not in out_md
+    assert "[fr] Body text" in out_md
+
+
+def test_translate_batch(translator, monkeypatch):
+    """Batch broadcast should return results for every requested target language."""
+    monkeypatch.setattr(translator, "translate", lambda text, src, tgt: (f"{tgt}:{text}", "direct"))
+    results = translator.translate_batch("Hi {user}", "en", ["hi", "es"])
+    assert len(results) == 2
+    assert results[0]["translation"] == "hi:Hi {user}"
+    assert results[1]["translation"] == "es:Hi {user}"
+    assert all(r["error"] is None for r in results)
 

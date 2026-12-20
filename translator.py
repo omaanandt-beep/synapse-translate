@@ -17,8 +17,10 @@ SynapseTranslate uses a two-tier Indic pipeline:
    cognates, postpositions, pronouns, verbs, and domain vocabulary to idiomatic Marathi.
 """
 
+import json
 import re
-from typing import Optional, Tuple
+import time
+from typing import Any, Dict, List, Optional, Tuple
 from language_routes import RouteRegistry, REQUESTED_LANGUAGES
 
 
@@ -460,3 +462,224 @@ class OfflineTranslator:
 
         result = " ".join(translated_parts).replace(" \n ", "\n").replace("\n ", "\n").strip()
         return result, route_type
+
+    def translate_safe(
+        self,
+        text: str,
+        from_code: str,
+        to_code: str,
+        preserve_code: bool = True,
+    ) -> Tuple[str, str, int]:
+        """Translates text with optional code/token/URL protection and returns elapsed ms."""
+        t0 = time.perf_counter()
+        if not preserve_code:
+            out, route = self.translate(text, from_code, to_code)
+            return out, route, max(1, int((time.perf_counter() - t0) * 1000))
+
+        protected, token_map = protect_tokens(text)
+        if not protected.strip():
+            return text, "same", max(1, int((time.perf_counter() - t0) * 1000))
+
+        out, route = self.translate(protected, from_code, to_code)
+        restored = restore_tokens(out, token_map)
+        return restored, route, max(1, int((time.perf_counter() - t0) * 1000))
+
+    def translate_batch(
+        self,
+        text: str,
+        from_code: str,
+        target_codes: List[str],
+        preserve_code: bool = True,
+    ) -> List[Dict[str, Any]]:
+        """Translates one source text into multiple target languages simultaneously."""
+        results: List[Dict[str, Any]] = []
+        for tgt in target_codes:
+            name = REQUESTED_LANGUAGES.get(tgt, tgt)
+            try:
+                translated, route, elapsed_ms = self.translate_safe(
+                    text, from_code, tgt, preserve_code=preserve_code
+                )
+                results.append({
+                    "code": tgt,
+                    "name": name,
+                    "translation": translated,
+                    "route": route,
+                    "elapsed_ms": elapsed_ms,
+                    "error": None,
+                })
+            except Exception as ex:
+                results.append({
+                    "code": tgt,
+                    "name": name,
+                    "translation": "",
+                    "route": "error",
+                    "elapsed_ms": 0,
+                    "error": str(ex),
+                })
+        return results
+
+    def translate_json_content(
+        self,
+        raw_json: str,
+        from_code: str,
+        to_code: str,
+        preserve_code: bool = True,
+    ) -> Tuple[str, int, int]:
+        """Translates JSON string values recursively while preserving all keys and structure."""
+        t0 = time.perf_counter()
+        data = json.loads(raw_json)
+        count = 0
+
+        def _walk(node: Any) -> Any:
+            nonlocal count
+            if isinstance(node, dict):
+                return {k: _walk(v) for k, v in node.items()}
+            if isinstance(node, list):
+                return [_walk(item) for item in node]
+            if isinstance(node, str) and node.strip():
+                translated, _, _ = self.translate_safe(
+                    node, from_code, to_code, preserve_code=preserve_code
+                )
+                count += 1
+                return translated
+            return node
+
+        translated_data = _walk(data)
+        elapsed_ms = max(1, int((time.perf_counter() - t0) * 1000))
+        return json.dumps(translated_data, ensure_ascii=False, indent=2), count, elapsed_ms
+
+    def translate_srt_content(
+        self,
+        raw_srt: str,
+        from_code: str,
+        to_code: str,
+        preserve_code: bool = True,
+    ) -> Tuple[str, int, int]:
+        """Translates SRT subtitle dialogue lines while preserving cue indices and timestamps."""
+        t0 = time.perf_counter()
+        blocks = re.split(r'\r?\n\s*\r?\n', raw_srt.strip())
+        out_blocks: List[str] = []
+        cue_count = 0
+        timestamp_re = re.compile(r'^\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}')
+
+        for block in blocks:
+            lines = block.splitlines()
+            if not lines:
+                continue
+            header_lines: List[str] = []
+            text_lines: List[str] = []
+            seen_ts = False
+            for line in lines:
+                if not seen_ts and (line.strip().isdigit() or timestamp_re.match(line.strip())):
+                    header_lines.append(line)
+                    if timestamp_re.match(line.strip()):
+                        seen_ts = True
+                elif seen_ts:
+                    text_lines.append(line)
+                else:
+                    text_lines.append(line)
+
+            if text_lines:
+                dialogue = "\n".join(text_lines)
+                translated, _, _ = self.translate_safe(
+                    dialogue, from_code, to_code, preserve_code=preserve_code
+                )
+                cue_count += 1
+                out_blocks.append("\n".join(header_lines + [translated]))
+            else:
+                out_blocks.append("\n".join(header_lines))
+
+        elapsed_ms = max(1, int((time.perf_counter() - t0) * 1000))
+        return "\n\n".join(out_blocks) + "\n", cue_count, elapsed_ms
+
+    def translate_markdown_content(
+        self,
+        raw_md: str,
+        from_code: str,
+        to_code: str,
+        preserve_code: bool = True,
+    ) -> Tuple[str, int, int]:
+        """Translates Markdown/plain-text documents preserving fenced code blocks and structure."""
+        t0 = time.perf_counter()
+        lines = raw_md.splitlines()
+        out_lines: List[str] = []
+        in_fence = False
+        translated_blocks = 0
+        heading_re = re.compile(r'^(\s{0,3}#{1,6}\s+)(.*)$')
+        list_re = re.compile(r'^(\s*(?:[-*+]|\d+\.)\s+)(.*)$')
+
+        for line in lines:
+            stripped = line.strip()
+            if stripped.startswith("```") or stripped.startswith("~~~"):
+                in_fence = not in_fence
+                out_lines.append(line)
+                continue
+            if in_fence or not stripped:
+                out_lines.append(line)
+                continue
+
+            m_head = heading_re.match(line)
+            if m_head and m_head.group(2).strip():
+                tr, _, _ = self.translate_safe(
+                    m_head.group(2), from_code, to_code, preserve_code=preserve_code
+                )
+                translated_blocks += 1
+                out_lines.append(f"{m_head.group(1)}{tr}")
+                continue
+
+            m_list = list_re.match(line)
+            if m_list and m_list.group(2).strip():
+                tr, _, _ = self.translate_safe(
+                    m_list.group(2), from_code, to_code, preserve_code=preserve_code
+                )
+                translated_blocks += 1
+                out_lines.append(f"{m_list.group(1)}{tr}")
+                continue
+
+            tr, _, _ = self.translate_safe(
+                line, from_code, to_code, preserve_code=preserve_code
+            )
+            translated_blocks += 1
+            out_lines.append(tr)
+
+        elapsed_ms = max(1, int((time.perf_counter() - t0) * 1000))
+        return "\n".join(out_lines), translated_blocks, elapsed_ms
+
+
+# Patterns protected during code-safe / developer-safe translation
+_PROTECTED_TOKEN_RE = re.compile(
+    r'(```[\s\S]*?```'          # Fenced code blocks
+    r'|`[^`\n]+`'               # Inline code
+    r'|https?://[^\s\])>]+'     # URLs
+    r'|[\w.+-]+@[\w-]+\.[\w.-]+' # Emails
+    r'|\{\{[^}]+\}\}'           # Double-brace template vars {{name}}
+    r'|\{[a-zA-Z_][a-zA-Z0-9_]*\}' # Single-brace placeholders {user_id}
+    r'|%(?:\([^)]+\))?[sdif]'   # Printf-style placeholders %s, %d
+    r')'
+)
+
+
+def protect_tokens(text: str) -> Tuple[str, Dict[str, str]]:
+    """Replaces code blocks, inline code, URLs, emails, and template vars with safe placeholders."""
+    token_map: Dict[str, str] = {}
+
+    def _replace(match: re.Match) -> str:
+        key = f"ZXQ{len(token_map)}XZ"
+        token_map[key] = match.group(0)
+        return key
+
+    return _PROTECTED_TOKEN_RE.sub(_replace, text), token_map
+
+
+def restore_tokens(text: str, token_map: Dict[str, str]) -> str:
+    """Restores protected tokens even if the translator adjusted casing or added spaces."""
+    restored = text
+    for key, original in token_map.items():
+        if key in restored:
+            restored = restored.replace(key, original)
+        else:
+            # Handle translators that alter casing or insert whitespace around digits
+            digits = key[3:-2]
+            fuzzy = re.compile(rf'z\s*x\s*q\s*{re.escape(digits)}\s*x\s*z', re.IGNORECASE)
+            restored = fuzzy.sub(lambda _: original, restored)
+    return restored
