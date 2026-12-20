@@ -46,4 +46,4 @@ streamlit run app.py
 
 ## Author
 
-Built by **Om Tripathi** — CodeAlpha AI Internship Portfolio Project.
+Built by **Om Tripathi**.
