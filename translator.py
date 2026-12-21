@@ -21,9 +21,12 @@ from engines.marathi_bridge import (
     convert_marathi_to_hindi,
 )
 from engines.registry import EngineRegistry
+from formats.icu import has_icu_syntax, translate_icu_message
 from formats.json_fmt import translate_json_content as _translate_json
 from formats.markdown_fmt import translate_markdown_content as _translate_md
+from formats.po_fmt import translate_po_content as _translate_po
 from formats.srt_fmt import translate_srt_content as _translate_srt
+from formats.yaml_fmt import translate_yaml_content as _translate_yaml
 from glossary.lock import apply_glossary_locks, parse_glossary_text
 from language_routes import REQUESTED_LANGUAGES, RouteRegistry
 from ollama_engine import translate_with_ollama
@@ -99,6 +102,26 @@ class OfflineTranslator:
         if not preserve_code and not glossary:
             out, route = _run_backend(text)
             return out, route, max(1, int((time.perf_counter() - t0) * 1000))
+
+        # ICU-aware protection for plural/select expressions with nested braces and '#'
+        if preserve_code and has_icu_syntax(text):
+            last_route = "direct"
+
+            def _tr_branch(segment: str) -> str:
+                nonlocal last_route
+                sub_text = segment
+                sub_map: Dict[str, str] = {}
+                sub_text, sub_map = protect_tokens(sub_text)
+                if glossary:
+                    sub_text, g_map = apply_glossary_locks(sub_text, glossary, start_index=len(sub_map))
+                    sub_map.update(g_map)
+                if not sub_text.strip():
+                    return segment
+                sub_out, last_route = _run_backend(sub_text)
+                return restore_tokens(sub_out, sub_map)
+
+            icu_out = translate_icu_message(text, _tr_branch, target_lang=to_code)
+            return icu_out, last_route, max(1, int((time.perf_counter() - t0) * 1000))
 
         working = text
         token_map: Dict[str, str] = {}
@@ -241,6 +264,59 @@ class OfflineTranslator:
                 ollama_model=ollama_model,
                 tone=tone,
             )[0],
+        )
+
+    def translate_yaml_content(
+        self,
+        raw_yaml: str,
+        from_code: str,
+        to_code: str,
+        preserve_code: bool = True,
+        glossary: Optional[Dict[str, str]] = None,
+        engine: str = "argos",
+        ollama_model: Optional[str] = None,
+        tone: str = "Neutral",
+    ) -> Tuple[str, int, int]:
+        """Translates YAML string values recursively while preserving all keys and types."""
+        return _translate_yaml(
+            raw_yaml,
+            lambda s: self.translate_safe(
+                s,
+                from_code,
+                to_code,
+                preserve_code=preserve_code,
+                glossary=glossary,
+                engine=engine,
+                ollama_model=ollama_model,
+                tone=tone,
+            )[0],
+        )
+
+    def translate_po_content(
+        self,
+        raw_po: str,
+        from_code: str,
+        to_code: str,
+        preserve_code: bool = True,
+        glossary: Optional[Dict[str, str]] = None,
+        engine: str = "argos",
+        ollama_model: Optional[str] = None,
+        tone: str = "Neutral",
+    ) -> Tuple[str, int, int]:
+        """Translates gettext ``.po`` catalog entries while preserving metadata and plurals."""
+        return _translate_po(
+            raw_po,
+            lambda s: self.translate_safe(
+                s,
+                from_code,
+                to_code,
+                preserve_code=preserve_code,
+                glossary=glossary,
+                engine=engine,
+                ollama_model=ollama_model,
+                tone=tone,
+            )[0],
+            target_lang=to_code,
         )
 
 
