@@ -1,0 +1,14 @@
+{
+  "app": {
+    "title": "Welcome to SynapseTranslate",
+    "subtitle": "Manage your localization files without leaving your machine."
+  },
+  "search": {
+    "placeholder": "Search translation keys...",
+    "aria_label": "Search keys"
+  },
+  "actions": {
+    "sync": "Sync locales"
+  },
+  "greeting": "Hello {user}, you have {count} pending reviews."
+}

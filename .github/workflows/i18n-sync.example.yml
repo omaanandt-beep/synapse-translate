@@ -1,0 +1,25 @@
+name: i18n Sync & QA (Example)
+
+on:
+  pull_request:
+    paths:
+      - "examples/demo-react-app/locales/en.json"
+      - "locales/en.json"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  localize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run SynapseTranslate sync & QA
+        uses: ./
+        with:
+          source: examples/demo-react-app/locales/en.json
+          targets: hi,mr,es
+          engine: argos
+          fail-on-qa: "true"

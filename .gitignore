@@ -50,3 +50,8 @@ Desktop.ini
 # Downloaded evaluation corpora (fetched on demand by eval/run_eval.py)
 eval/data/
 
+# Local SQLite translation memory & action report artifacts
+.synapse_tm.sqlite
+*.sqlite
+sync_report.json
+

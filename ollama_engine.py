@@ -88,6 +88,54 @@ def translate_with_ollama(
         return translated
 
 
+def post_edit_with_ollama(
+    source_text: str,
+    bad_translation: str,
+    qa_issues: List[str],
+    from_code: str,
+    to_code: str,
+    model: str,
+    base_url: str = DEFAULT_OLLAMA_URL,
+    timeout: float = 60.0,
+) -> str:
+    """Re-prompts local Ollama with the exact QA failure(s) to repair a translation."""
+    src_name = REQUESTED_LANGUAGES.get(from_code, from_code)
+    tgt_name = REQUESTED_LANGUAGES.get(to_code, to_code)
+    issues_bullet = "\n".join(f"- {iss}" for iss in qa_issues)
+
+    prompt = (
+        f"You are a localization QA editor fixing a translation from {src_name} to {tgt_name}.\n"
+        f"SOURCE:\n{source_text}\n\n"
+        f"CURRENT TRANSLATION (HAS QA ERRORS):\n{bad_translation}\n\n"
+        f"EXACT QA ERRORS TO FIX:\n{issues_bullet}\n\n"
+        f"RULES:\n"
+        f"1. Fix EVERY listed QA error.\n"
+        f"2. Keep all placeholders ({{var}}, %s, %d, `code`, URLs, emails) EXACTLY unchanged.\n"
+        f"3. Output ONLY the corrected translated text — no explanations or quotes."
+    )
+
+    body = json.dumps({
+        "model": model,
+        "prompt": prompt,
+        "stream": False,
+        "options": {"temperature": 0.0},
+    }).encode("utf-8")
+
+    url = f"{base_url.rstrip('/')}/api/generate"
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+        edited = (payload.get("response") or "").strip()
+        if not edited:
+            raise RuntimeError(f"Ollama post-edit '{model}' returned an empty response.")
+        return edited
+
+
 def get_preferred_model(models: List[str]) -> Optional[str]:
     """Selects the strongest multilingual local model if multiple are installed."""
     if not models:
