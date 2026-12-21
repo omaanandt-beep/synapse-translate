@@ -10,22 +10,32 @@ const config: Config = {
     extend: {
       colors: {
         paper: {
-          DEFAULT: "#FAF7F2",
-          soft: "#F3EFE8",
+          DEFAULT: "#F3ECE0",
+          soft: "#EAE0D0",
           card: "#FFFDF9",
-          border: "#E6E0D6",
-          strong: "#D4CBBC",
+          border: "#DDD1BE",
+          strong: "#CBBBA3",
         },
         ink: {
-          DEFAULT: "#161412",
-          muted: "#575049",
-          subtle: "#7A7269",
+          DEFAULT: "#171411",
+          muted: "#4F463E",
+          subtle: "#70655B",
         },
         saffron: {
           DEFAULT: "#D95D14",
           dark: "#B54A0D",
-          soft: "#FDECE1",
-          border: "#F4C3A2",
+          soft: "#FDE7D7",
+          border: "#EFA97B",
+        },
+        cobalt: {
+          DEFAULT: "#1E3A5F",
+          soft: "#E7EEF6",
+          border: "#B8CBE0",
+        },
+        forest: {
+          DEFAULT: "#1B6B50",
+          soft: "#E3F2EC",
+          border: "#A9D5C4",
         },
       },
       fontFamily: {

@@ -52,13 +52,13 @@ export default function LandingPage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/app/translate/"
-              className="rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink/90"
+              className="rounded-lg bg-saffron px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-saffron-dark"
             >
               Launch Local Studio
             </Link>
             <Link
               href="/benchmarks/"
-              className="rounded-lg border border-paper-strong bg-paper-card px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-paper-soft"
+              className="rounded-lg border border-cobalt-border bg-cobalt-soft px-5 py-2.5 text-sm font-medium text-cobalt transition-colors hover:bg-cobalt hover:text-white"
             >
               Read Benchmarks (including failures)
             </Link>
@@ -78,7 +78,7 @@ export default function LandingPage() {
             Why copy-pasting into cloud translators breaks real apps.
           </h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            <div className="rounded-xl border border-paper-border bg-paper-card p-6">
+            <div className="editorial-card rounded-xl border border-paper-border border-t-4 border-t-red-600 bg-paper-card p-6">
               <div className="mb-3 flex gap-1.5">
                 <PlaceholderChip token="{user}" matched={false} />
                 <PlaceholderChip token="%d" matched={false} />
@@ -88,7 +88,7 @@ export default function LandingPage() {
                 Naive MT translates variable names, drops printf specifiers, or rewrites markdown fences — silently crashing runtime formatting.
               </p>
             </div>
-            <div className="rounded-xl border border-paper-border bg-paper-card p-6">
+            <div className="editorial-card rounded-xl border border-paper-border border-t-4 border-t-forest bg-paper-card p-6">
               <div className="mb-3 flex gap-1.5">
                 <StatusChip status="reviewed" />
                 <StatusChip status="stale" />
@@ -98,9 +98,9 @@ export default function LandingPage() {
                 Without a translation memory and lockfile, re-running scripts clobbers approved Marathi and Hindi copy every time a developer edits one string.
               </p>
             </div>
-            <div className="rounded-xl border border-paper-border bg-paper-card p-6">
+            <div className="editorial-card rounded-xl border border-paper-border border-t-4 border-t-cobalt bg-paper-card p-6">
               <div className="mb-3">
-                <span className="rounded border border-paper-strong bg-paper-soft px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                <span className="rounded border border-cobalt-border bg-cobalt-soft px-2 py-0.5 font-mono text-[11px] font-medium text-cobalt">
                   src/App.tsx:14
                 </span>
               </div>
@@ -126,28 +126,30 @@ export default function LandingPage() {
             { n: "03", title: "Sync & Memory", desc: "Translate only new or changed keys via SQLite TM, write `synapse.lock`, keep `reviewed` rows." },
             { n: "04", title: "QA & Review", desc: "Score every output, retry Ollama on QA failures, and approve edits via keyboard shortcuts." },
           ].map((step) => (
-            <div key={step.n} className="border-t-2 border-paper-strong pt-4">
-              <span className="font-mono text-xs font-semibold text-saffron">{step.n}</span>
-              <h3 className="mt-2 font-serif text-xl text-ink">{step.title}</h3>
+            <div key={step.n} className="editorial-card rounded-xl border border-paper-border bg-paper-card p-5">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-saffron-soft font-mono text-xs font-semibold text-saffron-dark">
+                {step.n}
+              </span>
+              <h3 className="mt-3 font-serif text-xl text-ink">{step.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{step.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* GitHub Action */}
-      <section className="border-y border-paper-border bg-paper-card py-16">
+      {/* GitHub Action (Editorial Dark Ink Contrast Band) */}
+      <section className="bg-ink py-16 text-[#F6F1E9]">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-2 md:items-center">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">CI / GitHub Action</p>
-            <h2 className="mt-2 font-serif text-3xl font-medium text-ink md:text-4xl">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#F59A5D]">CI / GitHub Action</p>
+            <h2 className="mt-2 font-serif text-3xl font-medium text-[#FFFDF9] md:text-4xl">
               Catch broken placeholders on every pull request.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Drop `action.yml` into your workflow. On every PR touching `locales/en.json`, SynapseTranslate runs incremental sync, enforces glossary and placeholder QA, and posts a Markdown summary table straight on the pull request.
+            <p className="mt-3 text-sm leading-relaxed text-[#CFC6B8]">
+              Drop <span className="font-mono text-[#F59A5D]">action.yml</span> into your workflow. On every PR touching <span className="font-mono text-[#F59A5D]">locales/en.json</span>, SynapseTranslate runs incremental sync, enforces glossary and placeholder QA, and posts a Markdown summary table straight on the pull request.
             </p>
           </div>
-          <pre className="overflow-x-auto rounded-xl border border-paper-strong bg-[#161412] p-5 font-mono text-xs leading-relaxed text-[#FAF7F2]">
+          <pre className="overflow-x-auto rounded-xl border border-white/15 bg-[#0F0D0B] p-5 font-mono text-xs leading-relaxed text-[#FAF7F2] shadow-lg">
 {`- name: Sync locales & enforce QA
   uses: omaanandt-beep/synapse-translate@main
   with:
@@ -255,9 +257,9 @@ synapse serve --port 8000       # serves API + /web UI`}
         </div>
       </section>
 
-      <footer className="border-t border-paper-border bg-paper-card py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-ink-subtle">
-          <span className="font-serif text-sm text-ink">SynapseTranslate · MIT License</span>
+      <footer className="border-t border-paper-strong bg-ink py-9 text-[#CFC6B8]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs">
+          <span className="font-serif text-sm text-[#FFFDF9]">Synapse<span className="text-[#F59A5D]">Translate</span> · MIT License</span>
           <span>Runs locally after one-time model download · Built by Om Tripathi</span>
         </div>
       </footer>

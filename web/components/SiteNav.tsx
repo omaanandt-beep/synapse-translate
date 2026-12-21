@@ -13,10 +13,10 @@ const LINKS = [
 export function SiteNav() {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-40 border-b border-paper-border bg-paper/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-paper-strong/70 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper font-devanagari text-sm font-semibold transition-transform group-hover:scale-105">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-saffron to-saffron-dark text-white font-devanagari text-sm font-semibold shadow-sm transition-transform group-hover:scale-105">
             अ
           </span>
           <span className="font-serif text-xl font-medium tracking-tight text-ink">

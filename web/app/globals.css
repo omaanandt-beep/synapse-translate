@@ -11,22 +11,29 @@
 
 @layer base {
   html {
-    background-color: #FAF7F2;
-    color: #161412;
+    background-color: #F3ECE0;
+    color: #171411;
     scroll-behavior: smooth;
   }
 
   body {
     @apply bg-paper text-ink antialiased;
+    background-image:
+      radial-gradient(ellipse 65% 40% at 88% 4%, rgba(217, 93, 20, 0.12), transparent 62%),
+      radial-gradient(ellipse 50% 35% at 8% 12%, rgba(30, 58, 95, 0.08), transparent 60%);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   ::selection {
-    background-color: #FDECE1;
-    color: #161412;
+    background-color: #FDE7D7;
+    color: #171411;
   }
 }
 
 .paper-rule {
-  border-color: #E6E0D6;
+  border-color: #DDD1BE;
+}
+
+.editorial-card {
+  box-shadow: 0 10px 30px -18px rgba(23, 20, 17, 0.25), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
 }

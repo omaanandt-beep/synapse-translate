@@ -36,15 +36,15 @@ export function BeforeAfterSlider() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45 }}
-      className="overflow-hidden rounded-2xl border border-paper-strong bg-paper-card shadow-sm"
+      className="editorial-card overflow-hidden rounded-2xl border border-paper-strong bg-paper-card"
     >
       {/* Top editorial bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-border bg-paper-soft px-5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-border bg-gradient-to-r from-cobalt-soft via-paper-soft to-saffron-soft px-5 py-3">
         <div className="flex items-center gap-2">
-          <span className="rounded bg-saffron-soft px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-saffron-dark">
+          <span className="rounded bg-saffron px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-white">
             recorded demo
           </span>
-          <span className="text-xs text-ink-muted">English ↔ Marathi (real recorded outputs)</span>
+          <span className="text-xs font-medium text-ink">English ↔ Marathi (real recorded outputs)</span>
         </div>
         <div className="flex items-center gap-2 text-xs text-ink-subtle">
           <span>EN</span>
@@ -64,7 +64,7 @@ export function BeforeAfterSlider() {
       {/* Relative draggable comparison canvas */}
       <div className="relative select-none">
         {/* Background Layer: Marathi */}
-        <div className="divide-y divide-paper-border bg-[#FFF9F3] p-6">
+        <div className="divide-y divide-saffron-border/40 bg-gradient-to-br from-[#FDEFE4] to-[#F9DFCA] p-6">
           {RECORDED_PAIRS.map((row) => (
             <div key={row.key} className="py-4 first:pt-0 last:pb-0">
               <div className="mb-1.5 flex items-center justify-between gap-2">

@@ -42,10 +42,10 @@ export function AppShell({
   return (
     <div className="flex min-h-screen flex-col bg-paper md:flex-row">
       {/* Sidebar */}
-      <aside className="border-b border-paper-border bg-paper-card md:min-h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
-        <div className="flex h-16 items-center justify-between border-b border-paper-border px-5">
+      <aside className="border-b border-paper-strong/80 bg-[#EBE1D1] md:min-h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+        <div className="flex h-16 items-center justify-between border-b border-paper-strong/70 px-5">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-ink font-devanagari text-xs font-semibold text-paper">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-saffron to-saffron-dark font-devanagari text-xs font-semibold text-white shadow-sm">
               अ
             </span>
             <span className="font-serif text-lg font-medium text-ink">
