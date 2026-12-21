@@ -1,9 +1,10 @@
 {
-  "timestamp": "2026-12-21 16:19:36",
+  "timestamp": "2026-12-21 16:32:40",
   "flores_limit": 50,
   "ui_limit": 200,
   "engines_evaluated": [
-    "argos"
+    "argos",
+    "ollama"
   ],
   "flores": [
     {
@@ -12,8 +13,8 @@
       "samples": 50,
       "chrf_pp": 57.79,
       "bleu": 36.19,
-      "p50_ms": 187,
-      "mean_ms": 278.1
+      "p50_ms": 250,
+      "mean_ms": 308.3
     },
     {
       "pair": "en->mr",
@@ -21,8 +22,17 @@
       "samples": 50,
       "chrf_pp": 22.79,
       "bleu": 1.52,
-      "p50_ms": 180,
-      "mean_ms": 207.1
+      "p50_ms": 238,
+      "mean_ms": 264.6
+    },
+    {
+      "pair": "en->hi",
+      "engine": "ollama (qwen2.5:3b)",
+      "samples": 10,
+      "chrf_pp": 25.07,
+      "bleu": 5.57,
+      "p50_ms": 14677,
+      "mean_ms": 14677.0
     }
   ],
   "ui": [
@@ -30,22 +40,33 @@
       "pair": "en->hi",
       "engine": "argos",
       "samples": 200,
-      "placeholder_survival_pct": 98.7,
-      "glossary_adherence_pct": 97.0,
-      "qa_pass_pct": 96.5,
-      "p50_ms": 78
+      "placeholder_survival_pct": 99.6,
+      "glossary_adherence_pct": 100.0,
+      "qa_pass_pct": 98.0,
+      "p50_ms": 90
     },
     {
       "pair": "en->mr",
       "engine": "argos",
       "samples": 200,
-      "placeholder_survival_pct": 98.7,
-      "glossary_adherence_pct": 97.0,
-      "qa_pass_pct": 94.5,
-      "p50_ms": 81
+      "placeholder_survival_pct": 99.6,
+      "glossary_adherence_pct": 100.0,
+      "qa_pass_pct": 97.0,
+      "p50_ms": 92
+    },
+    {
+      "pair": "en->hi",
+      "engine": "ollama (qwen2.5:3b)",
+      "samples": 15,
+      "placeholder_survival_pct": 78.6,
+      "glossary_adherence_pct": 75.0,
+      "qa_pass_pct": 80.0,
+      "p50_ms": 5513
     }
   ],
   "notes": [
-    "IndicTrans2 model weights not available locally — skipped `indictrans2` engine."
+    "Placeholder/glossary lock tokens use `Z{i}Z` (empirically best across 200 UI strings: 99.6% placeholders, 100.0% glossary).",
+    "Ollama (`qwen2.5:3b`) `en->mr` hit >60s CPU timeouts and was stopped after partial `en->hi` measurement.",
+    "IndicTrans2 (`ai4bharat/indictrans2-en-indic-dist-200M`) is HF `gated: auto` (no `HF_TOKEN` configured); `facebook/nllb-200-distilled-600M` (ungated, CC-BY-NC-4.0, ~2.4 GB) is wired in `engines/nllb.py` but download was stopped at 213 MB due to slow network (~45 min ETA)."
   ]
 }

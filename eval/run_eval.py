@@ -286,6 +286,9 @@ def main() -> int:
 
     if args.engines == "auto":
         active_engines: List[str] = ["argos"]
+        nllb = translator.engines.get("nllb")
+        if nllb is not None and nllb.is_available("en", "mr"):
+            active_engines.append("nllb")
         if ollama_model:
             active_engines.append("ollama")
         it2 = translator.engines.get("indictrans2")

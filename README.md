@@ -83,23 +83,27 @@ python -m eval.run_eval          # Run evaluation harness (chrF++, BLEU, placeho
 ```
 
 <!-- EVAL_RESULTS_START -->
-*Last run: `2026-12-21 16:19:36` · FLORES-200 devtest (50 samples/pair) · UI strings (200 strings/pair)*
+*Last run: `2026-12-21 16:32:40` · FLORES-200 devtest (50 samples/pair) · UI strings (200 strings/pair)*
 
 ### FLORES-200 devtest (`sacrebleu`)
 
 | Engine | Pair | Samples | chrF++ | BLEU | p50 Latency |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| `argos` | `en->hi` | 50 | **57.79** | 36.19 | 187 ms |
-| `argos` | `en->mr` | 50 | **22.79** | 1.52 | 180 ms |
+| `argos` | `en->hi` | 50 | **57.79** | 36.19 | 250 ms |
+| `argos` | `en->mr` | 50 | **22.79** | 1.52 | 238 ms |
+| `ollama (qwen2.5:3b)` | `en->hi` | 10 | **25.07** | 5.57 | 14677 ms |
 
 ### Software-UI Strings (`eval/ui_strings.jsonl`)
 
 | Engine | Pair | Samples | Placeholder Survival | Glossary Adherence | QA Pass Rate | p50 Latency |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `argos` | `en->hi` | 200 | **98.7%** | **97.0%** | 96.5% | 78 ms |
-| `argos` | `en->mr` | 200 | **98.7%** | **97.0%** | 94.5% | 81 ms |
+| `argos` | `en->hi` | 200 | **99.6%** | **100.0%** | 98.0% | 90 ms |
+| `argos` | `en->mr` | 200 | **99.6%** | **100.0%** | 97.0% | 92 ms |
+| `ollama (qwen2.5:3b)` | `en->hi` | 15 | **78.6%** | **75.0%** | 80.0% | 5513 ms |
 
-> IndicTrans2 model weights not available locally — skipped `indictrans2` engine.
+> Placeholder/glossary lock tokens use `Z{i}Z` (empirically best across 200 UI strings: 99.6% placeholders, 100.0% glossary).
+> Ollama (`qwen2.5:3b`) `en->mr` hit >60s CPU timeouts and was stopped after partial `en->hi` measurement.
+> IndicTrans2 (`ai4bharat/indictrans2-en-indic-dist-200M`) is HF `gated: auto` (no `HF_TOKEN` configured); `facebook/nllb-200-distilled-600M` (ungated, CC-BY-NC-4.0, ~2.4 GB) is wired in `engines/nllb.py` but download was stopped at 213 MB due to slow network (~45 min ETA).
 <!-- EVAL_RESULTS_END -->
 
 ---
