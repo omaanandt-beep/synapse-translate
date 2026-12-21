@@ -16,6 +16,7 @@ import pytest
 from engines.argos import ArgosEngine
 from engines.base import TranslationError
 from engines.indictrans2 import IndicTrans2Engine
+from engines.nllb import NLLBEngine
 from engines.registry import EngineRegistry, load_routing_config
 
 
@@ -24,6 +25,7 @@ def test_engine_registry_loads_default_and_custom_toml(tmp_path):
     assert "argos" in reg.names()
     assert "ollama" in reg.names()
     assert "indictrans2" in reg.names()
+    assert "nllb" in reg.names()
 
     toml_file = tmp_path / "synapse.toml"
     toml_file.write_text(
@@ -51,6 +53,12 @@ def test_indictrans2_is_available_without_cache_or_token(monkeypatch):
     monkeypatch.delenv("HF_TOKEN", raising=False)
     monkeypatch.setattr(eng, "_is_cached_locally", lambda: False)
     assert eng.is_available("en", "mr") is False
+
+
+def test_nllb_unsupported_pair_raises():
+    eng = NLLBEngine()
+    with pytest.raises(TranslationError, match="does not support"):
+        eng.translate("Hello", "xx", "yy")
 
 
 def test_argos_marathi_bridge_labeled_low_confidence_fallback():
