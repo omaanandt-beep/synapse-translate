@@ -47,3 +47,6 @@ Desktop.ini
 # Local persistent history cache
 .synapse_history.json
 
+# Downloaded evaluation corpora (fetched on demand by eval/run_eval.py)
+eval/data/
+

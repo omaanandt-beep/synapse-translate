@@ -1,0 +1,200 @@
+{"id": "ui_001", "category": "auth", "source": "Welcome back, {user}!", "glossary": {}}
+{"id": "ui_002", "category": "auth", "source": "Sign in to your Workspace using {email}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_003", "category": "auth", "source": "Create a new SynapseTranslate account to get started.", "glossary": {"SynapseTranslate": "SynapseTranslate"}}
+{"id": "ui_004", "category": "auth", "source": "We sent a verification link to {email}.", "glossary": {}}
+{"id": "ui_005", "category": "auth", "source": "Your password must contain at least %d characters.", "glossary": {}}
+{"id": "ui_006", "category": "auth", "source": "Invalid password for account {user}.", "glossary": {}}
+{"id": "ui_007", "category": "auth", "source": "Session expired after %d minutes of inactivity.", "glossary": {}}
+{"id": "ui_008", "category": "auth", "source": "Two-factor code sent to {phone}.", "glossary": {}}
+{"id": "ui_009", "category": "auth", "source": "Log out from all {count} active devices.", "glossary": {}}
+{"id": "ui_010", "category": "auth", "source": "Permission denied for role {role} in this Workspace.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_011", "category": "auth", "source": "Accept the invite from {inviter} at https://app.example.com/invite.", "glossary": {}}
+{"id": "ui_012", "category": "auth", "source": "Reset your API Key inside Security settings.", "glossary": {"API Key": "API Key"}}
+{"id": "ui_013", "category": "auth", "source": "Account locked after %d failed attempts.", "glossary": {}}
+{"id": "ui_014", "category": "auth", "source": "Hello {{first_name}}, please finish onboarding.", "glossary": {}}
+{"id": "ui_015", "category": "auth", "source": "Connected to SSO provider {provider}.", "glossary": {}}
+{"id": "ui_016", "category": "auth", "source": "Your token expires in {hours} hours.", "glossary": {}}
+{"id": "ui_017", "category": "auth", "source": "Contact security@example.com if you did not request this.", "glossary": {}}
+{"id": "ui_018", "category": "auth", "source": "Switch Workspace to access project {project}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_019", "category": "auth", "source": "Email {email} is already registered.", "glossary": {}}
+{"id": "ui_020", "category": "auth", "source": "Passkey registered successfully for {device}.", "glossary": {}}
+{"id": "ui_021", "category": "auth", "source": "Enter the 6-digit code shown in {app_name}.", "glossary": {}}
+{"id": "ui_022", "category": "auth", "source": "Remember this device for %d days.", "glossary": {}}
+{"id": "ui_023", "category": "auth", "source": "Revoke API Key {key_id} permanently?", "glossary": {"API Key": "API Key"}}
+{"id": "ui_024", "category": "auth", "source": "Your role was updated to {role} by {admin}.", "glossary": {}}
+{"id": "ui_025", "category": "auth", "source": "Sign up at https://synapse.example.com/signup.", "glossary": {}}
+{"id": "ui_026", "category": "ui", "source": "Open Dashboard to view %d active projects.", "glossary": {"Dashboard": "Dashboard"}}
+{"id": "ui_027", "category": "ui", "source": "Showing {start} to {end} of {total} results.", "glossary": {}}
+{"id": "ui_028", "category": "ui", "source": "No items matched search query {query}.", "glossary": {}}
+{"id": "ui_029", "category": "ui", "source": "Last synced {minutes} minutes ago.", "glossary": {}}
+{"id": "ui_030", "category": "ui", "source": "Pin {project} to the top of your Dashboard.", "glossary": {"Dashboard": "Dashboard"}}
+{"id": "ui_031", "category": "ui", "source": "Switch theme to {theme} mode.", "glossary": {}}
+{"id": "ui_032", "category": "ui", "source": "Keyboard shortcut `Ctrl+K` opens quick search.", "glossary": {}}
+{"id": "ui_033", "category": "ui", "source": "Drag and drop up to %d files here.", "glossary": {}}
+{"id": "ui_034", "category": "ui", "source": "Select at least %d language to continue.", "glossary": {}}
+{"id": "ui_035", "category": "ui", "source": "Loading Workspace metrics for {region}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_036", "category": "ui", "source": "Sidebar collapsed; press `Ctrl+B` to expand.", "glossary": {}}
+{"id": "ui_037", "category": "ui", "source": "New update {{version}} is ready to install.", "glossary": {}}
+{"id": "ui_038", "category": "ui", "source": "Filter by status: {status}.", "glossary": {}}
+{"id": "ui_039", "category": "ui", "source": "Sorted by {field} ({direction}).", "glossary": {}}
+{"id": "ui_040", "category": "ui", "source": "View changelog at https://docs.example.com/changelog.", "glossary": {}}
+{"id": "ui_041", "category": "ui", "source": "Copied {count} lines to clipboard.", "glossary": {}}
+{"id": "ui_042", "category": "ui", "source": "Unread notifications: %d.", "glossary": {}}
+{"id": "ui_043", "category": "ui", "source": "Return to Dashboard without saving changes?", "glossary": {"Dashboard": "Dashboard"}}
+{"id": "ui_044", "category": "ui", "source": "Export completed in {elapsed} ms.", "glossary": {}}
+{"id": "ui_045", "category": "ui", "source": "Bookmark saved to collection {folder}.", "glossary": {}}
+{"id": "ui_046", "category": "ui", "source": "Collapse all {count} sections.", "glossary": {}}
+{"id": "ui_047", "category": "ui", "source": "Jump to line %d in editor.", "glossary": {}}
+{"id": "ui_048", "category": "ui", "source": "Preview mode enabled for {filename}.", "glossary": {}}
+{"id": "ui_049", "category": "ui", "source": "Archive {count} selected conversations.", "glossary": {}}
+{"id": "ui_050", "category": "ui", "source": "Manage your Workspace preferences here.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_051", "category": "dev", "source": "Run `pip install synapse-i18n` to install the CLI.", "glossary": {}}
+{"id": "ui_052", "category": "dev", "source": "Execute `git pull origin main` before deploying.", "glossary": {}}
+{"id": "ui_053", "category": "dev", "source": "Build succeeded in {seconds} seconds.", "glossary": {}}
+{"id": "ui_054", "category": "dev", "source": "Build failed with exit code %d.", "glossary": {}}
+{"id": "ui_055", "category": "dev", "source": "Check logs at https://ci.example.com/runs/{run_id}.", "glossary": {}}
+{"id": "ui_056", "category": "dev", "source": "Commit `{{sha}}` pushed to branch {branch}.", "glossary": {}}
+{"id": "ui_057", "category": "dev", "source": "Use `synapse file en.json --to hi --qa` in CI.", "glossary": {}}
+{"id": "ui_058", "category": "dev", "source": "Dependency {pkg} requires Python %s or newer.", "glossary": {}}
+{"id": "ui_059", "category": "dev", "source": "Set environment variable `API_KEY` before starting.", "glossary": {}}
+{"id": "ui_060", "category": "dev", "source": "Warning: deprecated flag `--legacy` used in {file}.", "glossary": {}}
+{"id": "ui_061", "category": "dev", "source": "API Key validation failed for endpoint {url}.", "glossary": {"API Key": "API Key"}}
+{"id": "ui_062", "category": "dev", "source": "Parsed %d JSON keys without errors.", "glossary": {}}
+{"id": "ui_063", "category": "dev", "source": "Skipped fenced code block on line %d.", "glossary": {}}
+{"id": "ui_064", "category": "dev", "source": "Run `pytest tests/ -v` to verify your changes.", "glossary": {}}
+{"id": "ui_065", "category": "dev", "source": "Server listening on http://localhost:8502.", "glossary": {}}
+{"id": "ui_066", "category": "dev", "source": "Container {container} restarted %d times.", "glossary": {}}
+{"id": "ui_067", "category": "dev", "source": "Branch {branch} is %d commits behind main.", "glossary": {}}
+{"id": "ui_068", "category": "dev", "source": "Merge conflict detected in {filename}.", "glossary": {}}
+{"id": "ui_069", "category": "dev", "source": "Cache cleared for Workspace {workspace_id}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_070", "category": "dev", "source": "Rate limit exceeded; retry after %d seconds.", "glossary": {}}
+{"id": "ui_071", "category": "dev", "source": "Webhook delivered to https://hooks.example.com/event.", "glossary": {}}
+{"id": "ui_072", "category": "dev", "source": "Invalid JSON syntax near line {line}.", "glossary": {}}
+{"id": "ui_073", "category": "dev", "source": "Report bugs to bugs@example.com with trace {trace_id}.", "glossary": {}}
+{"id": "ui_074", "category": "dev", "source": "Run `docker compose up -d` to start services.", "glossary": {}}
+{"id": "ui_075", "category": "dev", "source": "Schema migration %d applied successfully.", "glossary": {}}
+{"id": "ui_076", "category": "l10n", "source": "Uploaded {filename} ({size} KB).", "glossary": {}}
+{"id": "ui_077", "category": "l10n", "source": "Translated %d subtitle cues from {src} to {tgt}.", "glossary": {}}
+{"id": "ui_078", "category": "l10n", "source": "Glossary lock applied to %d domain terms.", "glossary": {}}
+{"id": "ui_079", "category": "l10n", "source": "Missing placeholder {token} in target string.", "glossary": {}}
+{"id": "ui_080", "category": "l10n", "source": "Output length expanded by {pct}% on mobile UI.", "glossary": {}}
+{"id": "ui_081", "category": "l10n", "source": "Download localized file {output_file}.", "glossary": {}}
+{"id": "ui_082", "category": "l10n", "source": "Unsupported file extension {ext}; expected `.json`, `.srt`, or `.md`.", "glossary": {}}
+{"id": "ui_083", "category": "l10n", "source": "Preserved %d timestamps in subtitle file {filename}.", "glossary": {}}
+{"id": "ui_084", "category": "l10n", "source": "QA score: {score}/100 ({status}).", "glossary": {}}
+{"id": "ui_085", "category": "l10n", "source": "Saved {count} translations to local history.", "glossary": {}}
+{"id": "ui_086", "category": "l10n", "source": "Could not detect language for short text `{sample}`.", "glossary": {}}
+{"id": "ui_087", "category": "l10n", "source": "Model {model} loaded into local memory.", "glossary": {}}
+{"id": "ui_088", "category": "l10n", "source": "One-time model download saved to {path}.", "glossary": {}}
+{"id": "ui_089", "category": "l10n", "source": "Broadcast finished for %d target languages.", "glossary": {}}
+{"id": "ui_090", "category": "l10n", "source": "Review flagged segment #{{segment_id}} in SynapseTranslate.", "glossary": {"SynapseTranslate": "SynapseTranslate"}}
+{"id": "ui_091", "category": "l10n", "source": "Clear all %d rules from glossary?", "glossary": {}}
+{"id": "ui_092", "category": "l10n", "source": "Imported {count} glossary entries from {filename}.", "glossary": {}}
+{"id": "ui_093", "category": "l10n", "source": "Exported JSON bundle for languages {langs}.", "glossary": {}}
+{"id": "ui_094", "category": "l10n", "source": "Fallback engine activated for pair {pair}.", "glossary": {}}
+{"id": "ui_095", "category": "l10n", "source": "Character count: {chars}; word count: {words}.", "glossary": {}}
+{"id": "ui_096", "category": "l10n", "source": "Empty source file {filename} cannot be translated.", "glossary": {}}
+{"id": "ui_097", "category": "l10n", "source": "Encoding detected as UTF-8 for {filename}.", "glossary": {}}
+{"id": "ui_098", "category": "l10n", "source": "Line %d exceeds maximum subtitle width.", "glossary": {}}
+{"id": "ui_099", "category": "l10n", "source": "Tone set to {tone} for engine {engine}.", "glossary": {}}
+{"id": "ui_100", "category": "l10n", "source": "Docs available at https://docs.example.com/glossary.", "glossary": {}}
+{"id": "ui_101", "category": "billing", "source": "Your {plan} plan renews on {date}.", "glossary": {}}
+{"id": "ui_102", "category": "billing", "source": "Invoice #{invoice_id} sent to {email}.", "glossary": {}}
+{"id": "ui_103", "category": "billing", "source": "Payment of %s succeeded for Workspace {workspace}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_104", "category": "billing", "source": "Payment failed; update card ending in {last4}.", "glossary": {}}
+{"id": "ui_105", "category": "billing", "source": "Added %d seats to your team subscription.", "glossary": {}}
+{"id": "ui_106", "category": "billing", "source": "Free trial ends in {days} days.", "glossary": {}}
+{"id": "ui_107", "category": "billing", "source": "Download PDF receipt from https://billing.example.com/r/{id}.", "glossary": {}}
+{"id": "ui_108", "category": "billing", "source": "Discount code {code} saved you %s.", "glossary": {}}
+{"id": "ui_109", "category": "billing", "source": "Monthly quota used: {used} of {limit} strings.", "glossary": {}}
+{"id": "ui_110", "category": "billing", "source": "Contact sales@example.com for enterprise licensing.", "glossary": {}}
+{"id": "ui_111", "category": "billing", "source": "Auto-renewal disabled for plan {plan}.", "glossary": {}}
+{"id": "ui_112", "category": "billing", "source": "Team member {member} joined Workspace {workspace}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_113", "category": "billing", "source": "Removed {member} from project {project}.", "glossary": {}}
+{"id": "ui_114", "category": "billing", "source": "Pending invites: %d.", "glossary": {}}
+{"id": "ui_115", "category": "billing", "source": "Upgrade on your Dashboard to unlock extra storage.", "glossary": {"Dashboard": "Dashboard"}}
+{"id": "ui_116", "category": "billing", "source": "Tax ID {tax_id} updated successfully.", "glossary": {}}
+{"id": "ui_117", "category": "billing", "source": "Refund of %s will arrive in %d business days.", "glossary": {}}
+{"id": "ui_118", "category": "billing", "source": "Usage alert: %d% of monthly limit reached.", "glossary": {}}
+{"id": "ui_119", "category": "billing", "source": "Billing contact changed to {email}.", "glossary": {}}
+{"id": "ui_120", "category": "billing", "source": "Organization {org} now has {count} admins.", "glossary": {}}
+{"id": "ui_121", "category": "billing", "source": "Cancel subscription effective {date}?", "glossary": {}}
+{"id": "ui_122", "category": "billing", "source": "Credit balance: %s remaining.", "glossary": {}}
+{"id": "ui_123", "category": "billing", "source": "Manage your API Key usage limits on Dashboard.", "glossary": {"Dashboard": "Dashboard", "API Key": "API Key"}}
+{"id": "ui_124", "category": "billing", "source": "Shared Workspace link expires on {date}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_125", "category": "billing", "source": "Thank you for supporting SynapseTranslate!", "glossary": {"SynapseTranslate": "SynapseTranslate"}}
+{"id": "ui_126", "category": "error", "source": "Field {field} is required.", "glossary": {}}
+{"id": "ui_127", "category": "error", "source": "Value must be between %d and %d.", "glossary": {}}
+{"id": "ui_128", "category": "error", "source": "Network timeout while downloading model {model}.", "glossary": {}}
+{"id": "ui_129", "category": "error", "source": "Disk space too low: need at least {mb} MB free.", "glossary": {}}
+{"id": "ui_130", "category": "error", "source": "Could not write to path `{path}`.", "glossary": {}}
+{"id": "ui_131", "category": "error", "source": "Unexpected error in module {module}; see support@example.com.", "glossary": {}}
+{"id": "ui_132", "category": "error", "source": "Invalid email format: {email}.", "glossary": {}}
+{"id": "ui_133", "category": "error", "source": "URL {url} must start with `https://`.", "glossary": {}}
+{"id": "ui_134", "category": "error", "source": "File {filename} exceeds maximum size of %d MB.", "glossary": {}}
+{"id": "ui_135", "category": "error", "source": "Request rejected with HTTP status %d.", "glossary": {}}
+{"id": "ui_136", "category": "error", "source": "Database locked by process {pid}.", "glossary": {}}
+{"id": "ui_137", "category": "error", "source": "Model {model} not found locally.", "glossary": {}}
+{"id": "ui_138", "category": "error", "source": "Missing required header `{header}`.", "glossary": {}}
+{"id": "ui_139", "category": "error", "source": "Invalid date format; expected YYYY-MM-DD.", "glossary": {}}
+{"id": "ui_140", "category": "error", "source": "Operation cancelled by user {user}.", "glossary": {}}
+{"id": "ui_141", "category": "error", "source": "Memory limit exceeded while loading {model}.", "glossary": {}}
+{"id": "ui_142", "category": "error", "source": "Duplicate key `{key}` found in {filename}.", "glossary": {}}
+{"id": "ui_143", "category": "error", "source": "Unable to parse YAML block at line %d.", "glossary": {}}
+{"id": "ui_144", "category": "error", "source": "API Key is missing or revoked.", "glossary": {"API Key": "API Key"}}
+{"id": "ui_145", "category": "error", "source": "Connection refused at http://localhost:11434.", "glossary": {}}
+{"id": "ui_146", "category": "error", "source": "Checksum mismatch for package {package}.", "glossary": {}}
+{"id": "ui_147", "category": "error", "source": "Unsupported source code `{lang}`.", "glossary": {}}
+{"id": "ui_148", "category": "error", "source": "Cannot delete active Workspace {workspace}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_149", "category": "error", "source": "Please wait %d seconds before retrying.", "glossary": {}}
+{"id": "ui_150", "category": "error", "source": "Diagnostics report saved to `{report_path}`.", "glossary": {}}
+{"id": "ui_151", "category": "notif", "source": "New comment from {author} on pull request #{pr}.", "glossary": {}}
+{"id": "ui_152", "category": "notif", "source": "Your export {filename} is ready to download.", "glossary": {}}
+{"id": "ui_153", "category": "notif", "source": "Scheduled backup completed at {time}.", "glossary": {}}
+{"id": "ui_154", "category": "notif", "source": "Security alert: new login from {city}.", "glossary": {}}
+{"id": "ui_155", "category": "notif", "source": "{user} assigned you %d review tasks.", "glossary": {}}
+{"id": "ui_156", "category": "notif", "source": "Weekly digest ready on your Dashboard.", "glossary": {"Dashboard": "Dashboard"}}
+{"id": "ui_157", "category": "notif", "source": "Model update available: {{model_name}}.", "glossary": {}}
+{"id": "ui_158", "category": "notif", "source": "Reminder: review glossary rules before {date}.", "glossary": {}}
+{"id": "ui_159", "category": "notif", "source": "Build #{build_id} turned green on branch {branch}.", "glossary": {}}
+{"id": "ui_160", "category": "notif", "source": "Reply to help@example.com for fast assistance.", "glossary": {}}
+{"id": "ui_161", "category": "notif", "source": "You were mentioned by {user} in {channel}.", "glossary": {}}
+{"id": "ui_162", "category": "notif", "source": "Storage usage reached {pct}% in Workspace.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_163", "category": "notif", "source": "Task {task} marked complete by {user}.", "glossary": {}}
+{"id": "ui_164", "category": "notif", "source": "New release notes at https://github.com/example/releases.", "glossary": {}}
+{"id": "ui_165", "category": "notif", "source": "Password changed successfully at {time}.", "glossary": {}}
+{"id": "ui_166", "category": "notif", "source": "Daily summary: %d strings translated.", "glossary": {}}
+{"id": "ui_167", "category": "notif", "source": "Audio alert muted for {hours} hours.", "glossary": {}}
+{"id": "ui_168", "category": "notif", "source": "Webhook failure rate hit {pct}% on {endpoint}.", "glossary": {}}
+{"id": "ui_169", "category": "notif", "source": "Auto-save restored %d unsaved edits.", "glossary": {}}
+{"id": "ui_170", "category": "notif", "source": "Welcome email sent to {email}.", "glossary": {}}
+{"id": "ui_171", "category": "notif", "source": "API Key rotated for service {service}.", "glossary": {"API Key": "API Key"}}
+{"id": "ui_172", "category": "notif", "source": "Maintenance window scheduled for {date} at {time}.", "glossary": {}}
+{"id": "ui_173", "category": "notif", "source": "Your feedback was submitted to SynapseTranslate.", "glossary": {"SynapseTranslate": "SynapseTranslate"}}
+{"id": "ui_174", "category": "notif", "source": "Share link copied: https://app.example.com/s/{slug}.", "glossary": {}}
+{"id": "ui_175", "category": "notif", "source": "All %d checks passed.", "glossary": {}}
+{"id": "ui_176", "category": "settings", "source": "Telemetry is disabled in Workspace {workspace}.", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_177", "category": "settings", "source": "Delete history older than %d days.", "glossary": {}}
+{"id": "ui_178", "category": "settings", "source": "Default source language set to {lang}.", "glossary": {}}
+{"id": "ui_179", "category": "settings", "source": "Default target language set to {lang}.", "glossary": {}}
+{"id": "ui_180", "category": "settings", "source": "Enable automatic backups to `{backup_dir}`.", "glossary": {}}
+{"id": "ui_181", "category": "settings", "source": "Rotate API Key every %d days.", "glossary": {"API Key": "API Key"}}
+{"id": "ui_182", "category": "settings", "source": "Privacy policy: https://example.com/privacy.", "glossary": {}}
+{"id": "ui_183", "category": "settings", "source": "Data retention set to {months} months.", "glossary": {}}
+{"id": "ui_184", "category": "settings", "source": "Show character count on Dashboard cards.", "glossary": {"Dashboard": "Dashboard"}}
+{"id": "ui_185", "category": "settings", "source": "Export settings to `synapse.toml`.", "glossary": {}}
+{"id": "ui_186", "category": "settings", "source": "Reset Workspace defaults to factory values?", "glossary": {"Workspace": "Workspace"}}
+{"id": "ui_187", "category": "settings", "source": "Enable code-safe token mode for all files.", "glossary": {}}
+{"id": "ui_188", "category": "settings", "source": "Custom glossary path: `{glossary_path}`.", "glossary": {}}
+{"id": "ui_189", "category": "settings", "source": "Maximum QA expansion warning set to {pct}%.", "glossary": {}}
+{"id": "ui_190", "category": "settings", "source": "Local cache currently uses {size} MB.", "glossary": {}}
+{"id": "ui_191", "category": "settings", "source": "Clear cached translations for {lang}.", "glossary": {}}
+{"id": "ui_192", "category": "settings", "source": "Timezone updated to {timezone}.", "glossary": {}}
+{"id": "ui_193", "category": "settings", "source": "Date format changed to `{fmt}`.", "glossary": {}}
+{"id": "ui_194", "category": "settings", "source": "Allow CLI exit code 1 on QA warnings.", "glossary": {}}
+{"id": "ui_195", "category": "settings", "source": "Email preferences saved for {email}.", "glossary": {}}
+{"id": "ui_196", "category": "settings", "source": "Notification frequency set to {freq}.", "glossary": {}}
+{"id": "ui_197", "category": "settings", "source": "Download personal archive from Dashboard.", "glossary": {"Dashboard": "Dashboard"}}
+{"id": "ui_198", "category": "settings", "source": "Offline mode verified for %d language pairs.", "glossary": {}}
+{"id": "ui_199", "category": "settings", "source": "Read terms at https://example.com/terms.", "glossary": {}}
+{"id": "ui_200", "category": "settings", "source": "All settings saved locally in SynapseTranslate.", "glossary": {"SynapseTranslate": "SynapseTranslate"}}
