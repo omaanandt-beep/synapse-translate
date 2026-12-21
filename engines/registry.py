@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional
 
 from engines.argos import ArgosEngine
 from engines.base import TranslationEngine
+from engines.indictrans2 import IndicTrans2Engine
 from engines.ollama import OllamaEngine
 
 try:
@@ -51,6 +52,7 @@ class EngineRegistry:
         self._engines: Dict[str, TranslationEngine] = {}
         self.register(ArgosEngine())
         self.register(OllamaEngine())
+        self.register(IndicTrans2Engine())
 
     def register(self, engine: TranslationEngine) -> None:
         """Registers a TranslationEngine implementation by its ``name``."""

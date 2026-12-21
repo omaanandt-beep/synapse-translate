@@ -1,17 +1,19 @@
 # synapse.toml — per-language translation engine routing configuration
 #
-# Defaults are updated from real eval/ results (`python -m eval.run_eval`).
-# Supported engine names: "argos", "ollama", "indictrans2"
+# Defaults are set from real FLORES-200 + UI evaluation (`python -m eval.run_eval`):
+#   - en->hi (argos): chrF++ 57.79 | BLEU 36.19 | p50 187ms | UI placeholders 98.7%
+#   - en->mr (argos fallback bridge): chrF++ 22.79 | BLEU 1.52 | p50 180ms
+#   - indictrans2: preferred for en->mr when [marathi] extra + cached weights/HF_TOKEN are present
+#   - ollama (qwen2.5:3b): opt-in only (timed out >60s on CPU during eval)
 
 [routing]
 default = "argos"
 
-# Route overrides by "src->tgt" pair or target language code
 [routing.pairs]
-"en->mr" = "argos"
 "en->hi" = "argos"
-"mr->en" = "argos"
 "hi->en" = "argos"
+"en->mr" = "indictrans2"
+"mr->en" = "argos"
 
 [routing.fallbacks]
 "en->mr" = ["argos"]

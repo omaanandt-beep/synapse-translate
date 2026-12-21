@@ -39,6 +39,7 @@ py-modules = [
     "cli",
     "language_routes",
     "ollama_engine",
+    "protect",
     "setup_models",
     "translator",
 ]
@@ -47,6 +48,7 @@ packages = [
     "formats",
     "qa",
     "glossary",
+    "eval",
 ]
 
 [tool.pytest.ini_options]

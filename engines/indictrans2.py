@@ -1,0 +1,137 @@
+"""
+engines/indictrans2.py
+----------------------
+Optional IndicTrans2 neural translation engine (part of the ``[marathi]`` extra).
+Targets ``ai4bharat/indictrans2-en-indic-dist-200M`` (~1.1 GB, MIT license, HF gated: auto).
+
+Requires:
+    pip install -e ".[marathi]"
+    Accept model license on Hugging Face and set ``HF_TOKEN`` (one-time download).
+
+Once cached locally in the Hugging Face cache directory, runs completely offline on CPU/GPU.
+"""
+
+import os
+from typing import Dict, Optional, Tuple
+
+from engines.base import TranslationEngine, TranslationError, TranslationResult
+
+MODEL_ID_EN_INDIC = "ai4bharat/indictrans2-en-indic-dist-200M"
+
+# ISO 639-1 -> IndicTrans2 BCP-47 script tags
+_INDIC_LANG_TAGS: Dict[str, str] = {
+    "en": "eng_Latn",
+    "hi": "hin_Deva",
+    "mr": "mar_Deva",
+    "bn": "ben_Beng",
+    "ur": "urd_Arab",
+}
+
+
+class IndicTrans2Engine(TranslationEngine):
+    """Local HuggingFace IndicTrans2 backend for high-fidelity Indic translation (en -> hi/mr/bn/ur)."""
+
+    name: str = "indictrans2"
+
+    def __init__(self, model_id: str = MODEL_ID_EN_INDIC) -> None:
+        self.model_id = model_id
+        self._tokenizer = None
+        self._model = None
+
+    def _is_cached_locally(self) -> bool:
+        """Checks whether IndicTrans2 weights exist in the local Hugging Face cache."""
+        hf_home = os.environ.get("HF_HOME") or os.path.expanduser("~/.cache/huggingface")
+        folder_name = f"models--{self.model_id.replace('/', '--')}"
+        return os.path.isdir(os.path.join(hf_home, "hub", folder_name))
+
+    def _has_deps(self) -> bool:
+        try:
+            import torch  # noqa: F401
+            import transformers  # noqa: F401
+            return True
+        except ImportError:
+            return False
+
+    def is_available(self, from_code: str, to_code: str) -> bool:
+        """Returns True when deps are installed, pair is supported, and weights are cached or HF_TOKEN is set."""
+        if from_code != "en" or to_code not in _INDIC_LANG_TAGS or to_code == "en":
+            return False
+        if not self._has_deps():
+            return False
+        return self._is_cached_locally() or bool(os.environ.get("HF_TOKEN"))
+
+    def _load(self) -> Tuple[object, object]:
+        """Lazily loads IndicTrans2 tokenizer and model into memory."""
+        if self._model is not None and self._tokenizer is not None:
+            return self._tokenizer, self._model
+
+        try:
+            import torch
+            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+        except ImportError as ex:
+            raise TranslationError(
+                'IndicTrans2 requires the [marathi] extra: pip install -e ".[marathi]"'
+            ) from ex
+
+        token = os.environ.get("HF_TOKEN")
+        local_only = self._is_cached_locally() and not token
+        self._tokenizer = AutoTokenizer.from_pretrained(
+            self.model_id,
+            trust_remote_code=True,
+            token=token,
+            local_files_only=local_only,
+        )
+        self._model = AutoModelForSeq2SeqLM.from_pretrained(
+            self.model_id,
+            trust_remote_code=True,
+            token=token,
+            local_files_only=local_only,
+        )
+        if torch.cuda.is_available():
+            self._model = self._model.to("cuda")
+        self._model.eval()
+        return self._tokenizer, self._model
+
+    def translate(
+        self,
+        text: str,
+        from_code: str,
+        to_code: str,
+        *,
+        tone: str = "Neutral",
+        model: Optional[str] = None,
+    ) -> TranslationResult:
+        """Translates English text to supported Indic languages via IndicTrans2."""
+        if not text or not text.strip():
+            raise TranslationError("Input text is empty or contains only whitespace.")
+        if from_code != "en" or to_code not in _INDIC_LANG_TAGS or to_code == "en":
+            raise TranslationError(
+                f"IndicTrans2 en-indic engine does not support {from_code} -> {to_code}."
+            )
+
+        import torch
+
+        tokenizer, seq2seq = self._load()
+        src_tag = _INDIC_LANG_TAGS[from_code]
+        tgt_tag = _INDIC_LANG_TAGS[to_code]
+        tagged_input = f"{src_tag} {tgt_tag} {text.strip()}"
+
+        inputs = tokenizer(tagged_input, return_tensors="pt", truncation=True, max_length=512)
+        if torch.cuda.is_available():
+            inputs = {k: v.to("cuda") for k, v in inputs.items()}
+
+        with torch.no_grad():
+            generated = seq2seq.generate(
+                **inputs,
+                num_beams=5,
+                max_length=256,
+                use_cache=True,
+            )
+
+        decoded = tokenizer.batch_decode(generated, skip_special_tokens=True)[0].strip()
+        return TranslationResult(
+            text=decoded,
+            engine=self.name,
+            route="direct",
+            confidence="neural-indic",
+        )
