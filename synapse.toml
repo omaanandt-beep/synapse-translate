@@ -1,0 +1,18 @@
+# synapse.toml — per-language translation engine routing configuration
+#
+# Defaults are updated from real eval/ results (`python -m eval.run_eval`).
+# Supported engine names: "argos", "ollama", "indictrans2"
+
+[routing]
+default = "argos"
+
+# Route overrides by "src->tgt" pair or target language code
+[routing.pairs]
+"en->mr" = "argos"
+"en->hi" = "argos"
+"mr->en" = "argos"
+"hi->en" = "argos"
+
+[routing.fallbacks]
+"en->mr" = ["argos"]
+"en->hi" = ["argos"]
