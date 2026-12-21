@@ -10,6 +10,7 @@ import os
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from hunt.scanner import apply_hunt_findings, hunt_path
@@ -87,12 +88,15 @@ def create_app(
     *,
     tm_path: str = DEFAULT_TM_PATH,
     translator: Optional[OfflineTranslator] = None,
+    web_out_dir: Optional[str] = None,
 ) -> FastAPI:
     """Creates and configures the local SynapseTranslate FastAPI application."""
     app = FastAPI(
         title="SynapseTranslate Local API",
         version="0.4.0",
         description="Local-only localization studio API (binds to 127.0.0.1).",
+        docs_url="/api/docs",
+        redoc_url="/api/redoc",
     )
     tr = translator or OfflineTranslator()
 
@@ -292,5 +296,12 @@ def create_app(
             }
         finally:
             tm.close()
+
+    # Mount static Next.js export (`web/out`) if built — serves `/`, `/docs`, `/benchmarks`, `/app/*`
+    resolved_web_dir = web_out_dir or os.path.join(
+        os.path.dirname(os.path.dirname(__file__)), "web", "out"
+    )
+    if os.path.isdir(resolved_web_dir):
+        app.mount("/", StaticFiles(directory=resolved_web_dir, html=True), name="web")
 
     return app

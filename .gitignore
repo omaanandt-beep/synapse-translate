@@ -55,3 +55,8 @@ eval/data/
 *.sqlite
 sync_report.json
 
+# Next.js web build artifacts
+web/node_modules/
+web/.next/
+web/out/
+

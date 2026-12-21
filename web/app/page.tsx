@@ -1,0 +1,266 @@
+import Link from "next/link";
+import { SiteNav } from "@/components/SiteNav";
+import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
+import { DataTable, LanguageTierBadge, PlaceholderChip, StatusChip } from "@/components/ds";
+import resultsData from "@/data/results.json";
+
+const LANGUAGE_TIERS = [
+  { code: "hi", name: "Hindi (हिन्दी)", tier: "tier1" as const, note: "Direct Argos NMT · chrF++ 57.79 on FLORES-200" },
+  { code: "es, fr, de, it, pt", name: "European Tier", tier: "tier1" as const, note: "Direct Argos NMT · fast CPU inference" },
+  { code: "ru, ar, zh, ja, ko, tr, bn, ur", name: "Extended Global", tier: "tier1" as const, note: "Direct / English-pivot Argos NMT" },
+  { code: "mr", name: "Marathi (मराठी)", tier: "bridge-beta" as const, note: "Current fallback bridge (chrF++ 22.79); prefer IndicTrans2 or NLLB-200" },
+  { code: "mr, hi, bn, ur", name: "IndicTrans2 / NLLB", tier: "neural-optional" as const, note: "Install optional [marathi] extra for neural Indic weights" },
+];
+
+const FAQS = [
+  {
+    q: "Does SynapseTranslate really run without a cloud API?",
+    a: "Yes. After a one-time local model download (Argos NMT or optional NLLB-200 / IndicTrans2 weights), all translation, QA linting, glossary locking, SQLite translation memory, and file syncing execute locally on your machine.",
+  },
+  {
+    q: "Why is Marathi marked Bridge Fallback · Beta right now?",
+    a: "Argos Translate does not ship a standalone Marathi model, and our real FLORES-200 eval measured the Hindi-to-Marathi dictionary bridge at chrF++ 22.79 / BLEU 1.52. We publish that failure openly and wire optional neural backends (IndicTrans2 and ungated NLLB-200) directly into synapse.toml.",
+  },
+  {
+    q: "Will it break my React placeholders or JSON keys?",
+    a: "No. Protected tokens (`{user}`, `{{count}}`, `%s`, inline code, URLs, emails, and ICU plural syntax) are isolated with `Z{i}Z` anchors before translation and verified afterward by the QA linter — achieving 99.6% placeholder survival and 100.0% glossary adherence on our 200-string UI suite.",
+  },
+  {
+    q: "How does `synapse sync` handle human-edited translations?",
+    a: "Entries promoted to `reviewed` in SQLite translation memory or `synapse.lock` are never overwritten by future automated syncs. Removed source keys are marked `stale` instead of silently disappearing.",
+  },
+];
+
+export default function LandingPage() {
+  return (
+    <div className="min-h-screen bg-paper text-ink">
+      <SiteNav />
+
+      {/* Hero */}
+      <section className="mx-auto max-w-6xl px-6 pb-20 pt-14 md:pt-20">
+        <div className="max-w-3xl">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-paper-strong bg-paper-card px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
+            Local-first localization studio &amp; CLI
+          </p>
+          <h1 className="font-serif text-5xl font-medium leading-[1.06] tracking-tight text-ink md:text-7xl">
+            Ship your app in <span className="font-devanagari italic text-saffron">Marathi</span>. No cloud.
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted">
+            Generic translators corrupt <span className="font-mono text-sm text-ink">{`{placeholders}`}</span>, smash JSON keys, and send private docs to external APIs. SynapseTranslate keeps every key, glossary rule, ICU plural, and subtitle timestamp intact — locally, after a one-time model download.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href="/app/translate/"
+              className="rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink/90"
+            >
+              Launch Local Studio
+            </Link>
+            <Link
+              href="/benchmarks/"
+              className="rounded-lg border border-paper-strong bg-paper-card px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-paper-soft"
+            >
+              Read Benchmarks (including failures)
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-12">
+          <BeforeAfterSlider />
+        </div>
+      </section>
+
+      {/* Problem */}
+      <section className="border-y border-paper-border bg-paper-soft/50 py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">The Problem</p>
+          <h2 className="mt-2 font-serif text-3xl font-medium text-ink md:text-4xl">
+            Why copy-pasting into cloud translators breaks real apps.
+          </h2>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <div className="rounded-xl border border-paper-border bg-paper-card p-6">
+              <div className="mb-3 flex gap-1.5">
+                <PlaceholderChip token="{user}" matched={false} />
+                <PlaceholderChip token="%d" matched={false} />
+              </div>
+              <h3 className="font-serif text-xl text-ink">Corrupted placeholders</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                Naive MT translates variable names, drops printf specifiers, or rewrites markdown fences — silently crashing runtime formatting.
+              </p>
+            </div>
+            <div className="rounded-xl border border-paper-border bg-paper-card p-6">
+              <div className="mb-3 flex gap-1.5">
+                <StatusChip status="reviewed" />
+                <StatusChip status="stale" />
+              </div>
+              <h3 className="font-serif text-xl text-ink">Overwritten human reviews</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                Without a translation memory and lockfile, re-running scripts clobbers approved Marathi and Hindi copy every time a developer edits one string.
+              </p>
+            </div>
+            <div className="rounded-xl border border-paper-border bg-paper-card p-6">
+              <div className="mb-3">
+                <span className="rounded border border-paper-strong bg-paper-soft px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                  src/App.tsx:14
+                </span>
+              </div>
+              <h3 className="font-serif text-xl text-ink">Hardcoded JSX prose</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                Strings hide inside React components until launch day. `synapse hunt` parses the real AST with tree-sitter and extracts them cleanly.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">How It Works</p>
+        <h2 className="mt-2 font-serif text-3xl font-medium text-ink md:text-4xl">
+          One local pipeline from JSX to reviewed locale files.
+        </h2>
+        <div className="mt-8 grid gap-6 md:grid-cols-4">
+          {[
+            { n: "01", title: "Hunt", desc: "Parse `.jsx`/`.tsx` with tree-sitter and extract hardcoded UI strings into `en.json`." },
+            { n: "02", title: "Protect & Lock", desc: "Replace code, URLs, ICU plurals, and glossary terms with `Z{i}Z` anchors before inference." },
+            { n: "03", title: "Sync & Memory", desc: "Translate only new or changed keys via SQLite TM, write `synapse.lock`, keep `reviewed` rows." },
+            { n: "04", title: "QA & Review", desc: "Score every output, retry Ollama on QA failures, and approve edits via keyboard shortcuts." },
+          ].map((step) => (
+            <div key={step.n} className="border-t-2 border-paper-strong pt-4">
+              <span className="font-mono text-xs font-semibold text-saffron">{step.n}</span>
+              <h3 className="mt-2 font-serif text-xl text-ink">{step.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{step.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* GitHub Action */}
+      <section className="border-y border-paper-border bg-paper-card py-16">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-2 md:items-center">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">CI / GitHub Action</p>
+            <h2 className="mt-2 font-serif text-3xl font-medium text-ink md:text-4xl">
+              Catch broken placeholders on every pull request.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+              Drop `action.yml` into your workflow. On every PR touching `locales/en.json`, SynapseTranslate runs incremental sync, enforces glossary and placeholder QA, and posts a Markdown summary table straight on the pull request.
+            </p>
+          </div>
+          <pre className="overflow-x-auto rounded-xl border border-paper-strong bg-[#161412] p-5 font-mono text-xs leading-relaxed text-[#FAF7F2]">
+{`- name: Sync locales & enforce QA
+  uses: omaanandt-beep/synapse-translate@main
+  with:
+    source: examples/demo-react-app/locales/en.json
+    targets: hi,mr,es
+    engine: argos
+    fail-on-qa: "true"`}
+          </pre>
+        </div>
+      </section>
+
+      {/* Proof table from eval/results.json */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">Measured Proof</p>
+            <h2 className="mt-2 font-serif text-3xl font-medium text-ink md:text-4xl">
+              Real numbers from <span className="font-mono text-2xl">eval/results.json</span>.
+            </h2>
+          </div>
+          <Link href="/benchmarks/" className="text-sm font-medium text-saffron-dark hover:underline">
+            Full benchmark report →
+          </Link>
+        </div>
+
+        <div className="mt-6 space-y-6">
+          <DataTable
+            columns={[
+              { key: "engine", header: "Engine", render: (r) => <span className="font-mono text-xs font-medium">{r.engine}</span> },
+              { key: "pair", header: "Pair", render: (r) => <span className="font-mono text-xs">{r.pair}</span> },
+              { key: "samples", header: "Samples", align: "right", render: (r) => r.samples },
+              { key: "chrf", header: "chrF++", align: "right", render: (r) => <strong>{r.chrf_pp.toFixed(2)}</strong> },
+              { key: "bleu", header: "BLEU", align: "right", render: (r) => r.bleu.toFixed(2) },
+              { key: "p50", header: "p50 Latency", align: "right", render: (r) => <span className="font-mono text-xs">{r.p50_ms} ms</span> },
+            ]}
+            rows={resultsData.flores}
+            rowKey={(r) => `${r.engine}-${r.pair}`}
+          />
+          <DataTable
+            columns={[
+              { key: "engine", header: "Engine", render: (r) => <span className="font-mono text-xs font-medium">{r.engine}</span> },
+              { key: "pair", header: "Pair", render: (r) => <span className="font-mono text-xs">{r.pair}</span> },
+              { key: "samples", header: "UI Strings", align: "right", render: (r) => r.samples },
+              { key: "ph", header: "Placeholders", align: "right", render: (r) => <strong>{r.placeholder_survival_pct.toFixed(1)}%</strong> },
+              { key: "gl", header: "Glossary", align: "right", render: (r) => <strong>{r.glossary_adherence_pct.toFixed(1)}%</strong> },
+              { key: "qa", header: "QA Pass", align: "right", render: (r) => `${r.qa_pass_pct.toFixed(1)}%` },
+              { key: "p50", header: "p50 Latency", align: "right", render: (r) => <span className="font-mono text-xs">{r.p50_ms} ms</span> },
+            ]}
+            rows={resultsData.ui}
+            rowKey={(r) => `ui-${r.engine}-${r.pair}`}
+          />
+        </div>
+      </section>
+
+      {/* Language tiers */}
+      <section className="border-y border-paper-border bg-paper-soft/50 py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">Language Tiers</p>
+          <h2 className="mt-2 font-serif text-3xl font-medium text-ink">Honest quality expectations per language.</h2>
+          <div className="mt-6">
+            <DataTable
+              columns={[
+                { key: "code", header: "Code", render: (r) => <span className="font-mono text-xs">{r.code}</span> },
+                { key: "name", header: "Language", render: (r) => <span className="font-medium">{r.name}</span> },
+                { key: "tier", header: "Tier", render: (r) => <LanguageTierBadge tier={r.tier} /> },
+                { key: "note", header: "Notes", render: (r) => <span className="text-ink-muted">{r.note}</span> },
+              ]}
+              rows={LANGUAGE_TIERS}
+              rowKey={(r) => `${r.code}-${r.tier}`}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Install & FAQ */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <div className="grid gap-12 md:grid-cols-2">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">Install</p>
+            <h2 className="mt-2 font-serif text-3xl font-medium text-ink">Up and running in 3 commands.</h2>
+            <pre className="mt-5 overflow-x-auto rounded-xl border border-paper-strong bg-[#161412] p-5 font-mono text-xs leading-relaxed text-[#FAF7F2]">
+{`pip install -e ".[eval,dev]"
+python setup_models.py          # one-time model download
+synapse serve --port 8000       # serves API + /web UI`}
+            </pre>
+            <p className="mt-3 text-xs text-ink-subtle">
+              Optional neural Marathi extra: <span className="font-mono">pip install -e &quot;.[marathi]&quot;</span>
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">FAQ</p>
+            <h2 className="mt-2 font-serif text-3xl font-medium text-ink">Straight answers.</h2>
+            <div className="mt-5 divide-y divide-paper-border border-y border-paper-border">
+              {FAQS.map((item) => (
+                <details key={item.q} className="group py-4">
+                  <summary className="cursor-pointer list-none font-medium text-ink flex justify-between items-center">
+                    {item.q}
+                    <span className="ml-4 font-mono text-saffron transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-paper-border bg-paper-card py-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-ink-subtle">
+          <span className="font-serif text-sm text-ink">SynapseTranslate · MIT License</span>
+          <span>Runs locally after one-time model download · Built by Om Tripathi</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
