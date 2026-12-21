@@ -1,11 +1,11 @@
+# Core runtime dependencies (lightweight local-first install)
 argostranslate>=1.9.6
 streamlit>=1.35.0
 langdetect>=1.0.9
-pytest>=8.2.0
-transformers>=4.40.0
-torch>=2.0.0
-pyttsx3>=2.90
-gTTS>=2.5.0
-click>=8.2.1
-SpeechRecognition>=3.14.0
 
+# Development & testing
+pytest>=8.2.0
+
+# Optional extras are defined in pyproject.toml:
+#   pip install -e ".[marathi]"   # torch + transformers for IndicTrans2 Marathi engine
+#   pip install -e ".[eval]"      # sacrebleu for FLORES-200 + UI evaluation suite

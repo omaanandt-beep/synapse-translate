@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "synapse-i18n"
+version = "0.3.0"
+description = "Local-first developer and document localization studio and CLI with pluggable translation engines, glossary locks, and QA linting."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Om Tripathi" }]
+dependencies = [
+    "argostranslate>=1.9.6",
+    "streamlit>=1.35.0",
+    "langdetect>=1.0.9",
+]
+
+[project.optional-dependencies]
+marathi = [
+    "torch>=2.0.0",
+    "transformers>=4.40.0",
+    "sentencepiece>=0.1.99",
+    "safetensors>=0.4.0",
+]
+eval = [
+    "sacrebleu>=2.4.0",
+]
+dev = [
+    "pytest>=8.2.0",
+]
+
+[project.scripts]
+synapse = "cli:main"
+
+[tool.setuptools]
+py-modules = [
+    "app",
+    "cli",
+    "language_routes",
+    "ollama_engine",
+    "setup_models",
+    "translator",
+]
+packages = [
+    "engines",
+    "formats",
+    "qa",
+    "glossary",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
