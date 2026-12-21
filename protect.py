@@ -31,7 +31,7 @@ def protect_tokens(text: str) -> Tuple[str, Dict[str, str]]:
     token_map: Dict[str, str] = {}
 
     def _replace(match: re.Match) -> str:
-        key = f"ZXQ{len(token_map)}XZ"
+        key = f"Z{len(token_map)}Z"
         token_map[key] = match.group(0)
         return key
 
@@ -44,6 +44,14 @@ def restore_tokens(text: str, token_map: Dict[str, str]) -> str:
     for key, original in token_map.items():
         if key in restored:
             restored = restored.replace(key, original)
+        elif key.startswith("Z") and key.endswith("Z") and key[1:-1].isdigit():
+            digits = key[1:-1]
+            fuzzy = re.compile(rf'z\s*{re.escape(digits)}\s*z', re.IGNORECASE)
+            restored = fuzzy.sub(lambda _: original, restored)
+        elif key.startswith("<ph") and key.endswith(">"):
+            digits = key[3:-1]
+            fuzzy = re.compile(rf'<\s*ph\s*{re.escape(digits)}\s*>', re.IGNORECASE)
+            restored = fuzzy.sub(lambda _: original, restored)
         else:
             digits = key[3:-2]
             fuzzy = re.compile(rf'z\s*x\s*q\s*{re.escape(digits)}\s*x\s*z', re.IGNORECASE)

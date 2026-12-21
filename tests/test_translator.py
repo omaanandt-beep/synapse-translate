@@ -71,7 +71,7 @@ def test_protect_and_restore_tokens():
     assert "dev@site.io" not in protected
 
     # Simulate a translator that lowercases/spaces a placeholder
-    noisy = protected.replace("ZXQ0XZ", "zxq 0 xz")
+    noisy = protected.replace("Z0Z", "z 0 z")
     restored = restore_tokens(noisy, token_map)
     assert restored == sample
 

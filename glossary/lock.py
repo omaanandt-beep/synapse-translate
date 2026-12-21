@@ -45,7 +45,7 @@ def apply_glossary_locks(
         nonlocal idx
         matched = match.group(0)
         locked_target = canonical_lower.get(matched.lower(), matched)
-        key = f"ZXQ{idx}XZ"
+        key = f"Z{idx}Z"
         idx += 1
         token_map[key] = locked_target
         return key
