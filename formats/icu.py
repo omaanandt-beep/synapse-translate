@@ -9,7 +9,7 @@ ICU MessageFormat parser & translator supporting:
 """
 
 import re
-from typing import Callable, Dict, List, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 # CLDR cardinal plural categories per target language
 CLDR_PLURAL_CATEGORIES: Dict[str, List[str]] = {
@@ -61,7 +61,7 @@ def _find_matching_brace(text: str, open_idx: int) -> int:
     return -1
 
 
-def _parse_branches(body: str) -> Tuple[Optional_str, List[Tuple[str, str]]]:  # type: ignore[name-defined]
+def _parse_branches(body: str) -> Tuple[Optional[str], List[Tuple[str, str]]]:
     """Parses optional ``offset:N`` and ``selector {branch}`` entries inside an ICU block."""
     offset_prefix = None
     pos = 0
@@ -87,9 +87,6 @@ def _parse_branches(body: str) -> Tuple[Optional_str, List[Tuple[str, str]]]:  #
         branches.append((selector, branch_text))
         pos = brace_close + 1
     return offset_prefix, branches
-
-
-Optional_str = str | None
 
 
 def _translate_segment_preserving_hash(text: str, translate_fn: Callable[[str], str]) -> str:
