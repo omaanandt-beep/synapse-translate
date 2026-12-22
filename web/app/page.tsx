@@ -88,6 +88,12 @@ export default function LandingPage() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-border bg-saffron-soft px-2.5 py-1 font-medium text-saffron-dark">
               Marathi en→mr: IndicTrans2 / NLLB neural via <span className="font-mono">[marathi]</span> extra · Argos bridge fallback
             </span>
+            <a
+              href="#language-tiers"
+              className="inline-flex items-center gap-1.5 rounded-full border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-medium text-cobalt transition-colors hover:bg-cobalt hover:text-white"
+            >
+              +14 more languages: EN · ES · FR · DE · AR · ZH · JA · KO · BN · UR…
+            </a>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-paper-border/80 pt-4 font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
             <span>MIT License</span>
@@ -235,7 +241,7 @@ export default function LandingPage() {
       </section>
 
       {/* Language tiers */}
-      <section className="border-y border-paper-border bg-paper-soft/50 py-16">
+      <section id="language-tiers" className="border-y border-paper-border bg-paper-soft/50 py-16">
         <div className="mx-auto max-w-6xl px-6">
           <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">Language Tiers</p>
           <h2 className="mt-2 font-serif text-3xl font-medium text-ink">Honest quality expectations per language.</h2>
