@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Activity,
+  ArrowLeft,
   BookMarked,
   CheckCircle2,
   FlaskConical,
@@ -83,7 +84,8 @@ export function AppShell({
             <p className="font-mono text-[11px] text-ink-subtle">API: 127.0.0.1</p>
             <ThemeToggle />
           </div>
-          <div className="mt-2 flex gap-3 text-xs text-ink-muted">
+          <div className="mt-2 flex flex-wrap gap-3 text-xs text-ink-muted">
+            <Link href="/" className="font-medium text-saffron-dark hover:underline">← Home</Link>
             <Link href="/docs/" className="hover:text-ink">Docs</Link>
             <Link href="/benchmarks/" className="hover:text-ink">Benchmarks</Link>
           </div>
@@ -93,9 +95,18 @@ export function AppShell({
       {/* Main content */}
       <main className="min-w-0 flex-1 px-5 py-7 md:px-10 md:py-9">
         <div className="mx-auto max-w-5xl">
-          <div className="mb-7 border-b border-paper-border pb-4">
-            <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">{title}</h1>
-            {subtitle ? <p className="mt-1 text-sm text-ink-muted">{subtitle}</p> : null}
+          <div className="mb-7 flex flex-wrap items-start justify-between gap-3 border-b border-paper-border pb-4">
+            <div>
+              <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">{title}</h1>
+              {subtitle ? <p className="mt-1 text-sm text-ink-muted">{subtitle}</p> : null}
+            </div>
+            <Link
+              href="/"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-paper-strong bg-paper-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-saffron/60 hover:text-saffron"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Back to Home
+            </Link>
           </div>
           {children}
         </div>
