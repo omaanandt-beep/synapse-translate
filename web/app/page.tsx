@@ -21,8 +21,8 @@ const LANGUAGE_TIERS = [
   { code: "hi", name: "Hindi (हिन्दी)", tier: "tier1" as const, note: "Direct Argos NMT · chrF++ 57.79 on FLORES-200" },
   { code: "es, fr, de, it, pt", name: "European Tier", tier: "tier1" as const, note: "Direct Argos NMT · fast CPU inference" },
   { code: "ru, ar, zh, ja, ko, tr, bn, ur", name: "Extended Global", tier: "tier1" as const, note: "Direct / English-pivot Argos NMT" },
-  { code: "mr", name: "Marathi (मराठी)", tier: "bridge-beta" as const, note: "Current fallback bridge (chrF++ 22.79); prefer IndicTrans2 or NLLB-200" },
-  { code: "mr, hi, bn, ur", name: "IndicTrans2 / NLLB", tier: "neural-optional" as const, note: "Install optional [marathi] extra for neural Indic weights" },
+  { code: "mr", name: "Marathi (मराठी) · Base", tier: "bridge-beta" as const, note: "Fallback only without [marathi] extra (chrF++ 22.79); default route prefers NLLB-200" },
+  { code: "mr, hi, bn, ur", name: "NLLB-200 / IndicTrans2", tier: "neural-optional" as const, note: "Default en→mr via [marathi] extra: NLLB-200 chrF++ 46.04 / BLEU 13.25" },
 ];
 
 const FAQS = [
@@ -31,8 +31,8 @@ const FAQS = [
     a: "Yes. After a one-time local model download (Argos NMT or optional NLLB-200 / IndicTrans2 weights), all translation, QA linting, glossary locking, SQLite translation memory, and file syncing execute locally on your machine.",
   },
   {
-    q: "Why is Marathi marked Bridge Fallback · Beta right now?",
-    a: "Argos Translate does not ship a standalone Marathi model, and our real FLORES-200 eval measured the Hindi-to-Marathi dictionary bridge at chrF++ 22.79 / BLEU 1.52. We publish that failure openly and wire optional neural backends (IndicTrans2 and ungated NLLB-200) directly into synapse.toml.",
+    q: "How does Marathi work — NLLB-200 vs Bridge Fallback · Beta?",
+    a: "With the `[marathi]` extra installed, `synapse.toml` routes `en→mr` to neural `NLLB-200` by default (chrF++ 46.04 / BLEU 13.25 on FLORES-200, ungated). Because Argos Translate does not ship a standalone Marathi model, lightweight base-only installs fall back to the Hindi-to-Marathi bridge (chrF++ 22.79 / BLEU 1.52), which we transparently label Bridge Fallback · Beta.",
   },
   {
     q: "Will it break my React placeholders or JSON keys?",
