@@ -86,7 +86,7 @@ export default function LandingPage() {
               Hindi en→hi: Tier 1 · 57.79 chrF++
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-border bg-saffron-soft px-2.5 py-1 font-medium text-saffron-dark">
-              Marathi en→mr: bridge fallback default · install <span className="font-mono">[marathi]</span> extra for IndicTrans2 / NLLB
+              Marathi en→mr: IndicTrans2 / NLLB neural via <span className="font-mono">[marathi]</span> extra · Argos bridge fallback
             </span>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-paper-border/80 pt-4 font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
