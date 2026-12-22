@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: only light;
   --font-inter: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --font-devanagari: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
   --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
