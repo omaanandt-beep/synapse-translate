@@ -85,12 +85,12 @@ export default function LandingPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-forest" />
               Hindi en→hi: Tier 1 · 57.79 chrF++
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-border bg-saffron-soft px-2.5 py-1 font-medium text-saffron-dark">
+            <span className="inline-block rounded-xl border border-saffron-border bg-saffron-soft px-2.5 py-1 leading-snug font-medium text-saffron-dark sm:rounded-full">
               Marathi en→mr: IndicTrans2 / NLLB neural via <span className="font-mono">[marathi]</span> extra · Argos bridge fallback
             </span>
             <a
               href="#language-tiers"
-              className="inline-flex items-center gap-1.5 rounded-full border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-medium text-cobalt transition-colors hover:bg-cobalt hover:text-white"
+              className="inline-block rounded-xl border border-cobalt-border bg-cobalt-soft px-2.5 py-1 leading-snug font-medium text-cobalt transition-colors hover:bg-cobalt hover:text-white sm:rounded-full"
             >
               +14 more languages: EN · ES · FR · DE · AR · ZH · JA · KO · BN · UR…
             </a>

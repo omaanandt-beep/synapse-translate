@@ -64,10 +64,12 @@
     background-color: rgb(var(--paper));
     color: rgb(var(--ink));
     scroll-behavior: smooth;
+    overflow-x: hidden;
   }
 
   body {
     @apply bg-paper text-ink antialiased transition-colors duration-200;
+    overflow-x: hidden;
     background-image:
       radial-gradient(ellipse 65% 40% at 88% 4%, rgba(217, 93, 20, 0.12), transparent 62%),
       radial-gradient(ellipse 50% 35% at 8% 12%, rgba(30, 58, 95, 0.08), transparent 60%);

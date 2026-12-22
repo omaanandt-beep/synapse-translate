@@ -76,7 +76,7 @@ export function BeforeAfterSlider() {
       {/* Top editorial bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper-border bg-gradient-to-r from-cobalt-soft via-paper-soft to-saffron-soft px-5 py-3">
         <div className="flex items-center gap-2">
-          <span className="rounded bg-saffron px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-white">
+          <span className="shrink-0 whitespace-nowrap rounded bg-saffron px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-white">
             recorded demo
           </span>
           <span className="text-xs font-medium text-ink">
