@@ -46,6 +46,12 @@ runs:
         python -m pip install --upgrade pip
         pip install "${{ github.action_path }}"
 
+    - name: Download Argos NMT models (for fresh CI runners)
+      if: inputs.engine == 'argos'
+      shell: bash
+      run: |
+        python setup_models.py
+
     - name: Run synapse sync + QA
       id: sync
       shell: bash
@@ -94,9 +100,11 @@ runs:
     - name: Comment PR report
       if: github.event_name == 'pull_request' && always()
       uses: actions/github-script@v7
+      env:
+        REPORT: ${{ steps.sync.outputs.report }}
       with:
         script: |
-          const body = `${{ steps.sync.outputs.report }}`;
+          const body = process.env.REPORT || "";
           if (!body.trim()) return;
           await github.rest.issues.createComment({
             owner: context.repo.owner,

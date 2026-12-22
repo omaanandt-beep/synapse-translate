@@ -265,9 +265,12 @@ HI_TO_MR_MAPPING = {
     "मत": "नका",
 }
 
-# Single-pass regex compilation for Hindi -> Marathi
+# Devanagari-safe whole-word boundary matching (Python `\b` treats matras/combining marks as non-word).
+_DEV_CHAR = r'[\u0900-\u097F\w]'
 _sorted_hi_keys = sorted(HI_TO_MR_MAPPING.keys(), key=len, reverse=True)
-_HI_TO_MR_PATTERN = re.compile(r'(' + '|'.join(re.escape(k) for k in _sorted_hi_keys) + r')')
+_HI_TO_MR_PATTERN = re.compile(
+    rf'(?<!{_DEV_CHAR})(' + '|'.join(re.escape(k) for k in _sorted_hi_keys) + rf')(?!{_DEV_CHAR})'
+)
 
 def convert_hindi_to_marathi(hi_text: str) -> str:
     """Performs single-pass dictionary replacement from Hindi to fluent Marathi."""
@@ -307,7 +310,9 @@ MR_TO_HI_MAPPING = {
 }
 
 _sorted_mr_keys = sorted(MR_TO_HI_MAPPING.keys(), key=len, reverse=True)
-_MR_TO_HI_PATTERN = re.compile(r'(' + '|'.join(re.escape(k) for k in _sorted_mr_keys) + r')')
+_MR_TO_HI_PATTERN = re.compile(
+    rf'(?<!{_DEV_CHAR})(' + '|'.join(re.escape(k) for k in _sorted_mr_keys) + rf')(?!{_DEV_CHAR})'
+)
 
 def convert_marathi_to_hindi(mr_text: str) -> str:
     """Performs single-pass dictionary replacement from Marathi to Hindi."""

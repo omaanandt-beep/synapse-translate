@@ -10,13 +10,14 @@ from typing import Dict, Tuple
 
 # Patterns protected during code-safe / developer-safe translation
 PROTECTED_TOKEN_RE = re.compile(
-    r'(```[\s\S]*?```'              # Fenced code blocks
-    r'|`[^`\n]+`'                   # Inline code
-    r'|https?://[^\s\])>]+'         # URLs
-    r'|[\w.+-]+@[\w-]+\.[\w.-]+'    # Emails
-    r'|\{\{[^}]+\}\}'               # Double-brace template vars {{name}}
-    r'|\{[a-zA-Z_][a-zA-Z0-9_]*\}'  # Single-brace placeholders {user_id}
-    r'|%(?:\([^)]+\))?[sdif]'       # Printf-style placeholders %s, %d
+    r'(```[\s\S]*?```'                              # Fenced code blocks
+    r'|`[^`\n]+`'                                   # Inline code
+    r'|https?://[^\s\])>]+'                         # URLs
+    r'|[\w.+-]+@[\w-]+\.[\w.-]+'                    # Emails
+    r'|\{\{[^}]+\}\}'                               # Double-brace template vars {{name}}
+    r'|\{[a-zA-Z_][a-zA-Z0-9_]*\}'                  # Single-brace placeholders {user_id}
+    r'|<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^<>]*?)?\/?>' # HTML/JSX tags <b>, </a>, <br/>
+    r'|%(?:\d+\$|\([^)]+\))?[-+#0 ]*\d*(?:\.\d+)?[sdifuxXeEgGc%]' # Printf %.2f, %1$s, %(name)s, %s
     r')'
 )
 
