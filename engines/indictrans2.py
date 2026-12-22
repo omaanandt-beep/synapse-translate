@@ -12,11 +12,47 @@ Once cached locally in the Hugging Face cache directory, runs completely offline
 """
 
 import os
+import sys
+import types
 from typing import Dict, Optional, Tuple
 
 from engines.base import TranslationEngine, TranslationError, TranslationResult
 
 MODEL_ID_EN_INDIC = "ai4bharat/indictrans2-en-indic-dist-200M"
+
+
+def _ensure_transformers_onnx_compat() -> None:
+    """Provides minimal stubs for `transformers.onnx` removed in transformers 5.x.
+
+    AI4Bharat's remote `configuration_indictrans.py` imports `OnnxConfig`,
+    `OnnxSeq2SeqConfigWithPast`, and `compute_effective_axis_dimension` at module
+    load time even when running pure PyTorch inference.
+    """
+    try:
+        import transformers.onnx  # noqa: F401
+        return
+    except ModuleNotFoundError:
+        pass
+
+    onnx_mod = types.ModuleType("transformers.onnx")
+
+    class _StubOnnxConfig:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+    onnx_mod.OnnxConfig = _StubOnnxConfig
+    onnx_mod.OnnxSeq2SeqConfigWithPast = _StubOnnxConfig
+
+    utils_mod = types.ModuleType("transformers.onnx.utils")
+
+    def _compute_effective_axis_dimension(dimension, fixed_dimension=None, num_token_to_add=0):
+        return dimension
+
+    utils_mod.compute_effective_axis_dimension = _compute_effective_axis_dimension
+    onnx_mod.utils = utils_mod
+
+    sys.modules["transformers.onnx"] = onnx_mod
+    sys.modules["transformers.onnx.utils"] = utils_mod
 
 # ISO 639-1 -> IndicTrans2 BCP-47 script tags
 _INDIC_LANG_TAGS: Dict[str, str] = {
@@ -39,10 +75,16 @@ class IndicTrans2Engine(TranslationEngine):
         self._model = None
 
     def _is_cached_locally(self) -> bool:
-        """Checks whether IndicTrans2 weights exist in the local Hugging Face cache."""
+        """Checks whether IndicTrans2 model weights exist in the local Hugging Face cache."""
         hf_home = os.environ.get("HF_HOME") or os.path.expanduser("~/.cache/huggingface")
         folder_name = f"models--{self.model_id.replace('/', '--')}"
-        return os.path.isdir(os.path.join(hf_home, "hub", folder_name))
+        snapshots_dir = os.path.join(hf_home, "hub", folder_name, "snapshots")
+        if not os.path.isdir(snapshots_dir):
+            return False
+        for _, _, files in os.walk(snapshots_dir):
+            if any(f.endswith((".safetensors", ".bin")) for f in files):
+                return True
+        return False
 
     def _has_deps(self) -> bool:
         try:
@@ -73,6 +115,7 @@ class IndicTrans2Engine(TranslationEngine):
                 'IndicTrans2 requires the [marathi] extra: pip install -e ".[marathi]"'
             ) from ex
 
+        _ensure_transformers_onnx_compat()
         token = os.environ.get("HF_TOKEN")
         local_only = self._is_cached_locally() and not token
         self._tokenizer = AutoTokenizer.from_pretrained(
