@@ -18,11 +18,11 @@ python setup_models.py          # one-time model download
 synapse serve --port 8000       # serves API + /web UI`;
 
 const LANGUAGE_TIERS = [
-  { code: "hi", name: "Hindi (हिन्दी)", tier: "tier1" as const, note: "Direct Argos NMT · chrF++ 57.79 on FLORES-200" },
-  { code: "es, fr, de, it, pt", name: "European Tier", tier: "tier1" as const, note: "Direct Argos NMT · fast CPU inference" },
-  { code: "ru, ar, zh, ja, ko, tr, bn, ur", name: "Extended Global", tier: "tier1" as const, note: "Direct / English-pivot Argos NMT" },
-  { code: "mr", name: "Marathi (मराठी) · Base", tier: "bridge-beta" as const, note: "Fallback only without [marathi] extra (chrF++ 22.79); default route prefers NLLB-200" },
+  { code: "hi", name: "Hindi (हिन्दी)", tier: "tier1" as const, note: "Benchmarked Argos NMT · chrF++ 57.79 / BLEU 36.19 on FLORES-200" },
   { code: "mr, hi, bn, ur", name: "NLLB-200 / IndicTrans2", tier: "neural-optional" as const, note: "Default en→mr via [marathi] extra: NLLB-200 chrF++ 46.04 / BLEU 13.25" },
+  { code: "mr", name: "Marathi (मराठी) · Base", tier: "bridge-beta" as const, note: "Fallback only without [marathi] extra (chrF++ 22.79); default route prefers NLLB-200" },
+  { code: "es, fr, de, it, pt", name: "European Pairs", tier: "neural-optional" as const, note: "Direct Argos NMT installed · not yet benchmarked on FLORES-200" },
+  { code: "ru, ar, zh, ja, ko, tr, bn, ur", name: "Extended Global", tier: "neural-optional" as const, note: "Direct / English-pivot Argos NMT · not yet benchmarked on FLORES-200" },
 ];
 
 const FAQS = [
@@ -80,6 +80,9 @@ export default function LandingPage() {
               Read Benchmarks (including failures)
             </Link>
           </div>
+          <p className="mt-2.5 font-mono text-[11px] text-ink-subtle">
+            Live Studio requires your local server: <span className="text-ink">synapse serve --port 8088</span> (GitHub Pages serves the docs, demo &amp; benchmarks).
+          </p>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/25 bg-forest-soft px-2.5 py-1 font-medium text-forest">
               <span className="h-1.5 w-1.5 rounded-full bg-forest" />
@@ -106,7 +109,39 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="mt-12">
+        {/* 3-second hook: broken vs protected placeholder */}
+        <div className="mt-10 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-red-300/70 bg-red-50/70 p-4 dark:border-red-900/60 dark:bg-red-950/30">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-red-700 dark:text-red-400">
+                Naive translator · broken
+              </span>
+              <PlaceholderChip token="{उपयोगकर्ता}" matched={false} />
+            </div>
+            <p className="mt-2 font-devanagari text-sm text-ink">
+              आपका स्वागत है <span className="rounded bg-red-100 px-1 font-mono text-xs text-red-800 dark:bg-red-900/50 dark:text-red-200">{`{उपयोगकर्ता}`}</span>!
+            </p>
+            <p className="mt-1.5 font-mono text-[11px] text-red-700 dark:text-red-400">
+              KeyError: &apos;user&apos; — placeholder corrupted at runtime
+            </p>
+          </div>
+          <div className="rounded-xl border border-forest-border bg-forest-soft/70 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-forest">
+                SynapseTranslate · protected
+              </span>
+              <PlaceholderChip token="{user}" matched />
+            </div>
+            <p className="mt-2 font-devanagari text-sm text-ink">
+              आपका स्वागत है <span className="rounded bg-paper-card px-1 font-mono text-xs text-ink">{`{user}`}</span>!
+            </p>
+            <p className="mt-1.5 font-mono text-[11px] text-forest">
+              QA PASS 100/100 — Z&#123;i&#125;Z anchor verified
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6">
           <BeforeAfterSlider />
         </div>
       </section>
