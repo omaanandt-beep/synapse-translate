@@ -13,7 +13,7 @@ interface DemoRow {
   mr: string;
   tokens: string[];
   engine: string;
-  status?: "machine" | "reviewed";
+  status: "machine" | "reviewed";
 }
 
 const RECORDED_PAIRS: DemoRow[] = [
@@ -53,7 +53,7 @@ function renderWithTokenPills(text: string, tokens: string[]): ReactNode {
       return (
         <span
           key={`${part}-${idx}`}
-          className="mx-0.5 inline-block rounded border border-saffron-border/80 bg-white/80 px-1.5 py-0.5 align-baseline font-mono text-[12px] font-medium text-ink shadow-[0_1px_0_rgba(0,0,0,0.04)]"
+          className="mx-0.5 inline-block rounded border border-saffron-border/80 bg-white/90 px-1.5 py-0.5 align-baseline font-mono text-[12px] font-medium text-ink shadow-[0_1px_0_rgba(0,0,0,0.04)]"
         >
           {part}
         </span>
@@ -64,10 +64,7 @@ function renderWithTokenPills(text: string, tokens: string[]): ReactNode {
 }
 
 export function BeforeAfterSlider() {
-  const [split, setSplit] = useState(42);
   const [mode, setMode] = useState<ViewMode>("compare");
-
-  const effectiveSplit = mode === "en" ? 100 : mode === "mr" ? 0 : split;
 
   return (
     <motion.div
@@ -83,96 +80,9 @@ export function BeforeAfterSlider() {
             recorded demo
           </span>
           <span className="text-xs font-medium text-ink">
-            English ↔ Marathi (recorded outputs &amp; reference)
+            English ↔ Marathi (side-by-side recorded outputs &amp; reference)
           </span>
         </div>
-        {mode === "compare" && (
-          <div className="hidden items-center gap-2 text-xs text-ink-subtle sm:flex">
-            <span>EN</span>
-            <input
-              type="range"
-              min={15}
-              max={85}
-              value={split}
-              onChange={(e) => setSplit(Number(e.target.value))}
-              aria-label="Drag to compare English and Marathi"
-              className="h-1.5 w-28 cursor-ew-resize accent-saffron"
-            />
-            <span className="font-devanagari">मराठी</span>
-          </div>
-        )}
-      </div>
-
-      {/* Relative comparison canvas */}
-      <div className="relative select-none">
-        {/* Background Layer: Marathi */}
-        <div className="divide-y divide-saffron-border/40 bg-gradient-to-br from-[#FDEFE4] to-[#F9DFCA] p-5 sm:p-6">
-          {RECORDED_PAIRS.map((row) => (
-            <div key={row.key} className="py-4 first:pt-0 last:pb-0">
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] text-ink-subtle">{row.key}</span>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10.5px] text-saffron-dark">{row.engine}</span>
-                  <StatusChip status={row.status ?? "machine"} />
-                </div>
-              </div>
-              <p className="font-devanagari text-[15px] font-medium leading-relaxed text-ink sm:text-base">
-                {renderWithTokenPills(row.mr, row.tokens)}
-              </p>
-              {row.tokens.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {row.tokens.map((tok) => (
-                    <PlaceholderChip key={tok} token={tok} matched />
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Clipped Foreground Layer: English */}
-        <div
-          className="pointer-events-none absolute inset-0 divide-y divide-paper-border bg-paper-card p-5 transition-[clip-path] duration-200 sm:p-6"
-          style={{ clipPath: `inset(0 ${100 - effectiveSplit}% 0 0)` }}
-        >
-          {RECORDED_PAIRS.map((row) => (
-            <div key={row.key} className="py-4 first:pt-0 last:pb-0">
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] text-ink-subtle">{row.key}</span>
-                <span className="font-mono text-[10.5px] text-ink-subtle">source · en</span>
-              </div>
-              <p className="text-[15px] font-normal leading-relaxed text-ink sm:text-base">
-                {renderWithTokenPills(row.en, row.tokens)}
-              </p>
-              {row.tokens.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {row.tokens.map((tok) => (
-                    <PlaceholderChip key={tok} token={tok} matched />
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Divider line (only in compare mode) */}
-        {mode === "compare" && (
-          <div
-            className="pointer-events-none absolute bottom-0 top-0 w-0.5 bg-saffron"
-            style={{ left: `${split}%` }}
-          >
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-saffron bg-paper-card px-2 py-0.5 font-mono text-[10px] font-semibold text-saffron shadow-sm">
-              ⇄
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Bottom mobile-friendly view toggle bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-paper-border bg-paper-soft/60 px-5 py-2.5">
-        <span className="text-[11px] text-ink-subtle">
-          Tap to switch view (or drag slider in Compare mode)
-        </span>
         <div
           role="tablist"
           aria-label="Comparison view mode"
@@ -203,6 +113,77 @@ export function BeforeAfterSlider() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Column headers */}
+      {mode === "compare" && (
+        <div className="hidden grid-cols-2 border-b border-paper-border text-[11px] font-mono uppercase tracking-wider md:grid">
+          <div className="border-r border-paper-border bg-paper-card px-5 py-2 text-ink-subtle">
+            Source · English (en)
+          </div>
+          <div className="bg-[#FDEFE4] px-5 py-2 text-saffron-dark">
+            Target · Marathi (मराठी)
+          </div>
+        </div>
+      )}
+
+      {/* Rows */}
+      <div className="divide-y divide-paper-border">
+        {RECORDED_PAIRS.map((row) => (
+          <div
+            key={row.key}
+            className={cn(
+              "grid",
+              mode === "compare" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+            )}
+          >
+            {/* English Source Column */}
+            {(mode === "en" || mode === "compare") && (
+              <div
+                className={cn(
+                  "bg-paper-card p-5",
+                  mode === "compare" && "border-b border-paper-border md:border-b-0 md:border-r md:border-saffron/40"
+                )}
+              >
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-ink-subtle">{row.key}</span>
+                  <span className="font-mono text-[10.5px] text-ink-subtle">source · en</span>
+                </div>
+                <p className="text-[15px] font-normal leading-relaxed text-ink">
+                  {renderWithTokenPills(row.en, row.tokens)}
+                </p>
+                {row.tokens.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {row.tokens.map((tok) => (
+                      <PlaceholderChip key={tok} token={tok} matched />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Marathi Target Column */}
+            {(mode === "mr" || mode === "compare") && (
+              <div className="bg-gradient-to-br from-[#FDEFE4] to-[#F9DFCA] p-5">
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-ink-subtle md:hidden">{row.key}</span>
+                  <span className="font-mono text-[10.5px] text-saffron-dark">{row.engine}</span>
+                  <StatusChip status={row.status} />
+                </div>
+                <p className="font-devanagari text-[15px] font-medium leading-relaxed text-ink">
+                  {renderWithTokenPills(row.mr, row.tokens)}
+                </p>
+                {row.tokens.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {row.tokens.map((tok) => (
+                      <PlaceholderChip key={tok} token={tok} matched />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </motion.div>
   );
