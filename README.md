@@ -9,6 +9,16 @@
 
 **SynapseTranslate** (`synapse-i18n`) **runs locally after one-time model download** — a developer & document localization studio with an editorial Next.js web UI (`web/`), a FastAPI local backend (`synapse serve`), a scriptable CLI (`synapse`), SQLite translation memory, AST JSX/TSX hunting, and a GitHub Action (`action.yml`).
 
+## Screenshots
+
+| Light Mode (Warm Parchment) | Dark Mode (Warm Charcoal-Ink) |
+| :---: | :---: |
+| ![SynapseTranslate Light Mode](assets/preview-light.png) | ![SynapseTranslate Dark Mode](assets/preview-dark.png) |
+
+### Side-by-Side English ↔ Marathi Diff Table (with Inline Token Pills)
+
+![Side-by-side English and Marathi comparison table](assets/preview-diff-table.png)
+
 ## What It Does
 
 - **Code & Token-Safe Protection (`protect.py`):** isolates `` `inline code` ``, ```` ```fenced blocks``` ````, `{vars}`, `{{templates}}`, `%s/%d`, URLs, emails, and ICU plural syntax with `Z{i}Z` lock anchors (99.6% placeholder survival, 100.0% glossary adherence on our 200-string UI suite).
