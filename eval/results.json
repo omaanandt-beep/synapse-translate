@@ -104,8 +104,8 @@
   ],
   "notes": [
     "Placeholder/glossary lock tokens use Z{i}Z (empirically best across 200 UI strings: 99.6% placeholders, 100.0% glossary).",
-    "NLLB-200 (\facebook/nllb-200-distilled-600M, ungated, CC-BY-NC-4.0) more than doubled en->mr chrF++ vs Argos Hindi bridge (22.79 -> 46.04, n=15 FLORES-200).",
-    "IndicTrans2 (\u0007i4bharat/indictrans2-en-indic-dist-200M, MIT) ran offline under transformers 5.x compat shims without IndicProcessor preprocessing.",
+    "NLLB-200 (facebook/nllb-200-distilled-600M, ungated, CC-BY-NC-4.0) more than doubled en->mr chrF++ vs Argos Hindi bridge (22.79 -> 46.04, n=15 FLORES-200).",
+    "IndicTrans2 (ai4bharat/indictrans2-en-indic-dist-200M, MIT) ran offline under transformers 5.x compat shims without IndicProcessor preprocessing.",
     "Ollama (qwen2.5:3b) en->mr hit >60s CPU timeouts and stays opt-in for QA post-edit retries."
   ]
 }
