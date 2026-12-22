@@ -13,11 +13,11 @@
 
 | Light Mode (Warm Parchment) | Dark Mode (Warm Charcoal-Ink) |
 | :---: | :---: |
-| ![SynapseTranslate Light Mode](assets/preview-light.png?v=4) | ![SynapseTranslate Dark Mode](assets/preview-dark.png?v=4) |
+| ![SynapseTranslate Light Mode](assets/preview-light.png?v=5) | ![SynapseTranslate Dark Mode](assets/preview-dark.png?v=5) |
 
 ### Side-by-Side English ↔ Marathi Diff Table (with Inline Token Pills)
 
-![Side-by-side English and Marathi comparison table](assets/preview-diff-table.png?v=4)
+![Side-by-side English and Marathi comparison table](assets/preview-diff-table.png?v=5)
 
 ## What It Does
 
