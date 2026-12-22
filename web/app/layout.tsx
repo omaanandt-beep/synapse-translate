@@ -5,6 +5,27 @@ export const metadata: Metadata = {
   title: "SynapseTranslate — Ship your app in Hindi & Marathi. No cloud.",
   description:
     "Local-first developer and document localization studio. Code-safe translation, SQLite translation memory, glossary lock, ICU plurals, QA linter, and AST JSX/TSX hunting.",
+  openGraph: {
+    title: "SynapseTranslate — Ship your app in Hindi & Marathi. No cloud.",
+    description:
+      "Local-first localization studio & CLI. Zero telemetry, SQLite TM, Z{i}Z placeholder protection, ICU plurals, and tree-sitter JSX/TSX hunting.",
+    type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "SynapseTranslate — Local-first Hindi & Marathi localization studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SynapseTranslate — Ship your app in Hindi & Marathi. No cloud.",
+    description:
+      "Local-first localization studio & CLI. Zero telemetry, code-safe translation, and real FLORES-200 benchmarks.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({

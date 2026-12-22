@@ -5,15 +5,15 @@ export type LanguageTier = "tier1" | "bridge-beta" | "neural-optional";
 const TIER_MAP: Record<LanguageTier, { label: string; cls: string }> = {
   tier1: {
     label: "Direct NMT · Tier 1",
-    cls: "border-emerald-200 bg-emerald-50 text-emerald-900",
+    cls: "border-emerald-300 bg-emerald-50 text-emerald-900",
   },
   "bridge-beta": {
     label: "Bridge Fallback · Beta",
-    cls: "border-saffron-border bg-saffron-soft text-saffron-dark",
+    cls: "border-amber-300 bg-amber-50 text-amber-900",
   },
   "neural-optional": {
     label: "Optional Neural · [marathi]",
-    cls: "border-paper-strong bg-paper-soft text-ink-muted",
+    cls: "border-cobalt-border bg-cobalt-soft text-cobalt",
   },
 };
 

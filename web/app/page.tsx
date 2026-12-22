@@ -1,8 +1,21 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
+import { CopyableCodeBlock } from "@/components/CopyableCodeBlock";
 import { DataTable, LanguageTierBadge, PlaceholderChip, StatusChip } from "@/components/ds";
 import resultsData from "@/data/results.json";
+
+const ACTION_YAML = `- name: Sync locales & enforce QA
+  uses: omaanandt-beep/synapse-translate@main
+  with:
+    source: examples/demo-react-app/locales/en.json
+    targets: hi,mr,es
+    engine: argos
+    fail-on-qa: "true"`;
+
+const INSTALL_CMD = `pip install -e .
+python setup_models.py          # one-time model download
+synapse serve --port 8000       # serves API + /web UI`;
 
 const LANGUAGE_TIERS = [
   { code: "hi", name: "Hindi (हिन्दी)", tier: "tier1" as const, note: "Direct Argos NMT · chrF++ 57.79 on FLORES-200" },
@@ -28,6 +41,10 @@ const FAQS = [
   {
     q: "How does `synapse sync` handle human-edited translations?",
     a: "Entries promoted to `reviewed` in SQLite translation memory or `synapse.lock` are never overwritten by future automated syncs. Removed source keys are marked `stale` instead of silently disappearing.",
+  },
+  {
+    q: "How much disk space and RAM do the local models need?",
+    a: "Default Argos NMT language pairs use roughly 100–250 MB per pair on disk and run comfortably on a standard laptop CPU (<1 GB RAM). Optional neural Marathi extras are larger: IndicTrans2 (~1.1 GB, gated HF) or NLLB-200 (~2.4 GB, CC-BY-NC-4.0), recommending 4+ GB RAM (8 GB+ for smooth CPU inference). Optional Ollama (`qwen2.5:3b`) uses ~2 GB disk and ~4+ GB RAM for QA post-edit retries.",
   },
 ];
 
@@ -71,6 +88,15 @@ export default function LandingPage() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-border bg-saffron-soft px-2.5 py-1 font-medium text-saffron-dark">
               Marathi en→mr: bridge fallback default · install <span className="font-mono">[marathi]</span> extra for IndicTrans2 / NLLB
             </span>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-paper-border/80 pt-4 font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
+            <span>MIT License</span>
+            <span className="text-saffron">·</span>
+            <span>Works Offline</span>
+            <span className="text-saffron">·</span>
+            <span className="font-semibold text-ink">Zero Telemetry</span>
+            <span className="text-saffron">·</span>
+            <span>React / Next.js / JSON / SRT</span>
           </div>
         </div>
 
@@ -158,15 +184,7 @@ export default function LandingPage() {
               Drop <span className="font-mono text-[#F59A5D]">action.yml</span> into your workflow. On every PR touching <span className="font-mono text-[#F59A5D]">locales/en.json</span>, SynapseTranslate runs incremental sync, enforces glossary and placeholder QA, and posts a Markdown summary table straight on the pull request.
             </p>
           </div>
-          <pre className="overflow-x-auto rounded-xl border border-white/15 bg-[#0F0D0B] p-5 font-mono text-xs leading-relaxed text-[#FAF7F2] shadow-lg">
-{`- name: Sync locales & enforce QA
-  uses: omaanandt-beep/synapse-translate@main
-  with:
-    source: examples/demo-react-app/locales/en.json
-    targets: hi,mr,es
-    engine: argos
-    fail-on-qa: "true"`}
-          </pre>
+          <CopyableCodeBlock code={ACTION_YAML} label="github workflow · yaml" />
         </div>
       </section>
 
@@ -210,6 +228,9 @@ export default function LandingPage() {
             rows={resultsData.ui}
             rowKey={(r) => `ui-${r.engine}-${r.pair}`}
           />
+          <p className="rounded-lg border border-paper-border bg-paper-soft/70 px-4 py-2.5 text-xs text-ink-muted">
+            <strong className="text-ink">Note on Ollama row:</strong> <span className="font-mono">qwen2.5:3b</span> (chrF++ 25.07, p50 14,677 ms) is a small local 3B model baseline measured on laptop CPU — it stays opt-in for QA-assisted post-edit retries rather than bulk translation.
+          </p>
         </div>
       </section>
 
@@ -239,11 +260,7 @@ export default function LandingPage() {
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">Install</p>
             <h2 className="mt-2 font-serif text-3xl font-medium text-ink">Up and running in 3 commands.</h2>
-            <pre className="mt-5 overflow-x-auto rounded-xl border border-paper-strong bg-[#161412] p-5 font-mono text-xs leading-relaxed text-[#FAF7F2]">
-{`pip install -e .
-python setup_models.py          # one-time model download
-synapse serve --port 8000       # serves API + /web UI`}
-            </pre>
+            <CopyableCodeBlock code={INSTALL_CMD} label="bash · quick start" className="mt-5" />
             <div className="mt-3 space-y-1 text-xs text-ink-subtle">
               <p>
                 Optional neural Marathi extra: <span className="font-mono text-ink">pip install -e &quot;.[marathi]&quot;</span>
