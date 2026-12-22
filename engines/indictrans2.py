@@ -86,6 +86,44 @@ def _ensure_tokenizer_compat() -> None:
     PreTrainedTokenizerBase.__setattr__ = _patched_setattr
     PreTrainedTokenizerBase._synapse_indictrans_patched = True
 
+
+def _ensure_model_compat(model_id: str, token: Optional[str], local_only: bool) -> None:
+    """Patches `IndicTransForConditionalGeneration.tie_weights` for transformers 5.x.
+
+    transformers 5.x calls `self.tie_weights(recompute_mapping=False)` inside
+    `PreTrainedModel.init_weights()`, while AI4Bharat's remote model class defines
+    `def tie_weights(self):` with no extra kwargs.
+    """
+    from transformers import AutoConfig
+    from transformers.dynamic_module_utils import get_class_from_dynamic_module
+
+    cfg = AutoConfig.from_pretrained(
+        model_id,
+        trust_remote_code=True,
+        token=token,
+        local_files_only=local_only,
+    )
+    auto_map = getattr(cfg, "auto_map", {}) or {}
+    cls_ref = auto_map.get("AutoModelForSeq2SeqLM")
+    if not cls_ref:
+        return
+
+    model_cls = get_class_from_dynamic_module(
+        cls_ref,
+        model_id,
+        token=token,
+        local_files_only=local_only,
+    )
+    if getattr(model_cls, "_synapse_tie_weights_patched", False):
+        return
+
+    def _patched_tie_weights(self, *args, **kwargs):
+        if getattr(self.config, "share_decoder_input_output_embed", False):
+            self.lm_head.weight = self.model.decoder.embed_tokens.weight
+
+    model_cls.tie_weights = _patched_tie_weights
+    model_cls._synapse_tie_weights_patched = True
+
 # ISO 639-1 -> IndicTrans2 BCP-47 script tags
 _INDIC_LANG_TAGS: Dict[str, str] = {
     "en": "eng_Latn",
@@ -151,6 +189,7 @@ class IndicTrans2Engine(TranslationEngine):
         _ensure_tokenizer_compat()
         token = os.environ.get("HF_TOKEN")
         local_only = self._is_cached_locally() and not token
+        _ensure_model_compat(self.model_id, token=token, local_only=local_only)
         self._tokenizer = AutoTokenizer.from_pretrained(
             self.model_id,
             trust_remote_code=True,
@@ -201,7 +240,7 @@ class IndicTrans2Engine(TranslationEngine):
                 **inputs,
                 num_beams=5,
                 max_length=256,
-                use_cache=True,
+                use_cache=False,
             )
 
         decoded = tokenizer.batch_decode(generated, skip_special_tokens=True)[0].strip()
