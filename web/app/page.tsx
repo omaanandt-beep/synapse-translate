@@ -44,7 +44,7 @@ export default function LandingPage() {
             Local-first localization studio &amp; CLI
           </p>
           <h1 className="font-serif text-5xl font-medium leading-[1.06] tracking-tight text-ink md:text-7xl">
-            Ship your app in <span className="font-devanagari italic text-saffron">Marathi</span>. No cloud.
+            Ship your app in <span className="text-ink">Hindi</span> &amp; <span className="font-devanagari italic text-saffron">Marathi</span>. No cloud.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted">
             Generic translators corrupt <span className="font-mono text-sm text-ink">{`{placeholders}`}</span>, smash JSON keys, and send private docs to external APIs. SynapseTranslate keeps every key, glossary rule, ICU plural, and subtitle timestamp intact — locally, after a one-time model download.
@@ -62,6 +62,15 @@ export default function LandingPage() {
             >
               Read Benchmarks (including failures)
             </Link>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/25 bg-forest-soft px-2.5 py-1 font-medium text-forest">
+              <span className="h-1.5 w-1.5 rounded-full bg-forest" />
+              Hindi en→hi: Tier 1 · 57.79 chrF++
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-border bg-saffron-soft px-2.5 py-1 font-medium text-saffron-dark">
+              Marathi en→mr: bridge fallback default · install <span className="font-mono">[marathi]</span> extra for IndicTrans2 / NLLB
+            </span>
           </div>
         </div>
 
@@ -231,13 +240,18 @@ export default function LandingPage() {
             <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">Install</p>
             <h2 className="mt-2 font-serif text-3xl font-medium text-ink">Up and running in 3 commands.</h2>
             <pre className="mt-5 overflow-x-auto rounded-xl border border-paper-strong bg-[#161412] p-5 font-mono text-xs leading-relaxed text-[#FAF7F2]">
-{`pip install -e ".[eval,dev]"
+{`pip install -e .
 python setup_models.py          # one-time model download
 synapse serve --port 8000       # serves API + /web UI`}
             </pre>
-            <p className="mt-3 text-xs text-ink-subtle">
-              Optional neural Marathi extra: <span className="font-mono">pip install -e &quot;.[marathi]&quot;</span>
-            </p>
+            <div className="mt-3 space-y-1 text-xs text-ink-subtle">
+              <p>
+                Optional neural Marathi extra: <span className="font-mono text-ink">pip install -e &quot;.[marathi]&quot;</span>
+              </p>
+              <p>
+                Contributors (eval &amp; tests): <span className="font-mono text-ink">pip install -e &quot;.[eval,dev]&quot;</span>
+              </p>
+            </div>
           </div>
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">FAQ</p>

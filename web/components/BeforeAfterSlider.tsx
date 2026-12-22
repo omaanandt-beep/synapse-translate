@@ -22,14 +22,15 @@ const RECORDED_PAIRS = [
   {
     key: "onboarding.welcome",
     en: "Welcome {user}! Run `git pull origin main` or visit https://github.com/docs.",
-    mr: "आपले स्वागत आहे {user}! `git pull origin main` ला चलाएं किंवा https://github.com/docs वर जाएं।",
+    mr: "आपले स्वागत आहे {user}! `git pull origin main` चालवा किंवा https://github.com/docs वर जा.",
     tokens: ["{user}", "`git pull origin main`", "https://github.com/docs"],
-    engine: "argos bridge · 3/3 tokens kept",
+    engine: "edited Marathi reference · 3/3 tokens kept",
+    status: "reviewed" as const,
   },
 ];
 
 export function BeforeAfterSlider() {
-  const [split, setSplit] = useState(50);
+  const [split, setSplit] = useState(36);
 
   return (
     <motion.div
@@ -71,7 +72,7 @@ export function BeforeAfterSlider() {
                 <span className="font-mono text-[11px] text-ink-subtle">{row.key}</span>
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[10.5px] text-saffron-dark">{row.engine}</span>
-                  <StatusChip status="machine" />
+                  <StatusChip status={"status" in row && row.status ? row.status : "machine"} />
                 </div>
               </div>
               <p className="font-devanagari text-lg font-medium leading-relaxed text-ink">{row.mr}</p>

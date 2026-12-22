@@ -40,9 +40,22 @@ export function SiteNav() {
               </Link>
             );
           })}
+          <a
+            href="https://github.com/omaanandt-beep/synapse-translate"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-paper-strong bg-paper-card px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink/40 hover:bg-paper-soft"
+            aria-label="View SynapseTranslate on GitHub"
+          >
+            <svg className="h-3.5 w-3.5 text-saffron" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14 6.16 20.21l1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
+            </svg>
+            <span className="hidden sm:inline">GitHub</span>
+            <span className="rounded bg-paper-soft px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">v0.3.0</span>
+          </a>
           <Link
             href="/app/translate/"
-            className="ml-2 rounded-lg bg-saffron px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-saffron-dark"
+            className="ml-1.5 rounded-lg bg-saffron px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-saffron-dark"
           >
             Open Studio
           </Link>

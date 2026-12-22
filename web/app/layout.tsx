@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SynapseTranslate — Ship your app in Marathi. No cloud.",
+  title: "SynapseTranslate — Ship your app in Hindi & Marathi. No cloud.",
   description:
     "Local-first developer and document localization studio. Code-safe translation, SQLite translation memory, glossary lock, ICU plurals, QA linter, and AST JSX/TSX hunting.",
 };
