@@ -37,7 +37,7 @@ export function CopyableCodeBlock({ code, label, className }: CopyableCodeBlockP
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl border border-white/15 bg-[#0F0D0B] shadow-lg",
+        "relative w-full max-w-full overflow-hidden rounded-xl border border-white/15 bg-[#0F0D0B] shadow-lg",
         className
       )}
     >

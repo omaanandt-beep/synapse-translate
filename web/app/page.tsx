@@ -263,7 +263,7 @@ export default function LandingPage() {
       {/* Install & FAQ */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="grid gap-12 md:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">Install</p>
             <h2 className="mt-2 font-serif text-3xl font-medium text-ink">Up and running in 3 commands.</h2>
             <CopyableCodeBlock code={INSTALL_CMD} label="bash · quick start" className="mt-5" />
@@ -276,7 +276,7 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="font-mono text-[11px] uppercase tracking-widest text-saffron-dark">FAQ</p>
             <h2 className="mt-2 font-serif text-3xl font-medium text-ink">Straight answers.</h2>
             <div className="mt-5 divide-y divide-paper-border border-y border-paper-border">
