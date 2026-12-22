@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://omaanandt-beep.github.io/synapse-translate/"),
   title: "SynapseTranslate — Ship your app in Hindi & Marathi. No cloud.",
   description:
     "Local-first developer and document localization studio. Code-safe translation, SQLite translation memory, glossary lock, ICU plurals, QA linter, and AST JSX/TSX hunting.",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/og-image.png",
+        url: "og-image.png",
         width: 1200,
         height: 630,
         alt: "SynapseTranslate — Local-first Hindi & Marathi localization studio",
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     title: "SynapseTranslate — Ship your app in Hindi & Marathi. No cloud.",
     description:
       "Local-first localization studio & CLI. Zero telemetry, code-safe translation, and real FLORES-200 benchmarks.",
-    images: ["/og-image.png"],
+    images: ["og-image.png"],
   },
 };
 
