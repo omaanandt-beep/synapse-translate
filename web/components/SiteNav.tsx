@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const LINKS = [
@@ -17,9 +18,7 @@ export function SiteNav() {
     <header className="sticky top-0 z-40 border-b border-paper-strong/70 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-saffron to-saffron-dark text-white font-devanagari text-sm font-semibold shadow-sm transition-transform group-hover:scale-105">
-            अ
-          </span>
+          <BrandMark size={32} className="shadow-sm transition-transform group-hover:scale-105" />
           <span className="font-serif text-xl font-medium tracking-tight text-ink">
             Synapse<span className="text-saffron">Translate</span>
           </span>

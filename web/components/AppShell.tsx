@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Activity,
@@ -46,9 +47,7 @@ export function AppShell({
       <aside className="border-b border-paper-strong/80 bg-[#EBE1D1] dark:bg-[#191613] md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
         <div className="flex h-16 items-center justify-between border-b border-paper-strong/70 px-5">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-saffron to-saffron-dark font-devanagari text-xs font-semibold text-white shadow-sm">
-              अ
-            </span>
+            <BrandMark size={28} className="shadow-sm" />
             <span className="font-serif text-lg font-medium text-ink">
               Synapse<span className="text-saffron">L10n</span>
             </span>

@@ -1,39 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#111827"/>
-      <stop offset="100%" stop-color="#090D16"/>
-    </linearGradient>
-    <linearGradient id="border" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"/>
-      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.25"/>
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
-    </linearGradient>
-    <linearGradient id="flowA" x1="26" y1="30" x2="82" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#3B82F6"/>
-    </linearGradient>
-    <linearGradient id="flowB" x1="102" y1="98" x2="46" y2="66" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#93C5FD"/>
+    <linearGradient id="syn_tile" x1="8" y1="4" x2="120" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EB6E1F"/>
+      <stop offset="100%" stop-color="#B8490A"/>
     </linearGradient>
   </defs>
 
-  <!-- Modern Squircle App Icon Container -->
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
-  <rect x="5" y="5" width="118" height="118" rx="27" stroke="url(#border)" stroke-width="2"/>
+  <!-- Saffron editorial squircle tile -->
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#syn_tile)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" stroke="#FFFDF9" stroke-opacity="0.22" stroke-width="3"/>
 
-  <!-- Top-Left Source Ribbon (Forward Translation Vector) -->
-  <path d="M30 44C30 37.3726 35.3726 32 42 32H74C80.6274 32 86 37.3726 86 44V46C86 52.6274 80.6274 58 74 58H50L34 68V56.6C31.545 53.788 30 50.118 30 46V44Z" fill="url(#flowA)"/>
-  <!-- Directional Arrow Cutout Inside Top Ribbon -->
-  <path d="M47 45H68M68 45L61.5 38.5M68 45L61.5 51.5" stroke="#090D16" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Left curly brace `{` -->
+  <path d="M35 33C28.4 33 26 36.4 26 43V54.4C26 59.6 23.4 62.6 18.4 64C23.4 65.4 26 68.4 26 73.6V85C26 91.6 28.4 95 35 95" stroke="#FFFDF9" stroke-opacity="0.92" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Bottom-Right Target Ribbon (Return / Bidirectional Synapse Vector) -->
-  <path d="M98 84C98 90.6274 92.6274 96 86 96H54C47.3726 96 42 90.6274 42 84V82C42 75.3726 47.3726 70 54 70H78L94 60V71.4C96.455 74.212 98 77.882 98 82V84Z" fill="url(#flowB)"/>
-  <!-- Directional Arrow Cutout Inside Bottom Ribbon -->
-  <path d="M81 83H60M60 83L66.5 76.5M60 83L66.5 89.5" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right curly brace `}` -->
+  <path d="M93 33C99.6 33 102 36.4 102 43V54.4C102 59.6 104.6 62.6 109.6 64C104.6 65.4 102 68.4 102 73.6V85C102 91.6 99.6 95 93 95" stroke="#FFFDF9" stroke-opacity="0.92" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Minimal Central Neural Spark Node (Synapse) -->
-  <circle cx="64" cy="64" r="6" fill="#090D16"/>
-  <circle cx="64" cy="64" r="3.2" fill="#38BDF8"/>
+  <!-- Devanagari अ glyph -->
+  <text x="64" y="85" text-anchor="middle" fill="#FFFDF9" font-family="'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', sans-serif" font-size="60" font-weight="700">अ</text>
 </svg>
