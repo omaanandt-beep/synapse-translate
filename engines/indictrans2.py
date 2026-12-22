@@ -54,6 +54,38 @@ def _ensure_transformers_onnx_compat() -> None:
     sys.modules["transformers.onnx"] = onnx_mod
     sys.modules["transformers.onnx.utils"] = utils_mod
 
+
+def _ensure_tokenizer_compat() -> None:
+    """Patches `PreTrainedTokenizer.__setattr__` for IndicTransTokenizer on transformers 5.x.
+
+    AI4Bharat's remote `IndicTransTokenizer.__init__` assigns `self.unk_token`,
+    `self.pad_token`, etc. before calling `super().__init__()`. In transformers 5.x,
+    that setter writes into `self._special_tokens_map`, which is not initialized yet.
+    """
+    from transformers.tokenization_utils_base import PreTrainedTokenizerBase
+
+    if getattr(PreTrainedTokenizerBase, "_synapse_indictrans_patched", False):
+        return
+
+    orig_setattr = PreTrainedTokenizerBase.__setattr__
+
+    def _patched_setattr(self, key: str, value) -> None:
+        if key in {
+            "unk_token",
+            "pad_token",
+            "eos_token",
+            "bos_token",
+            "sep_token",
+            "cls_token",
+            "mask_token",
+            "additional_special_tokens",
+        } and "_special_tokens_map" not in self.__dict__:
+            object.__setattr__(self, "_special_tokens_map", {})
+        return orig_setattr(self, key, value)
+
+    PreTrainedTokenizerBase.__setattr__ = _patched_setattr
+    PreTrainedTokenizerBase._synapse_indictrans_patched = True
+
 # ISO 639-1 -> IndicTrans2 BCP-47 script tags
 _INDIC_LANG_TAGS: Dict[str, str] = {
     "en": "eng_Latn",
@@ -116,6 +148,7 @@ class IndicTrans2Engine(TranslationEngine):
             ) from ex
 
         _ensure_transformers_onnx_compat()
+        _ensure_tokenizer_compat()
         token = os.environ.get("HF_TOKEN")
         local_only = self._is_cached_locally() and not token
         self._tokenizer = AutoTokenizer.from_pretrained(
