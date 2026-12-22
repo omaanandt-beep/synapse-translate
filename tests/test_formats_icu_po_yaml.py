@@ -191,6 +191,6 @@ def test_po_via_translator(monkeypatch):
     tr = OfflineTranslator()
     monkeypatch.setattr(tr, "translate", lambda text, src, tgt: (f"{tgt}:{text}", "direct"))
     raw = 'msgid "Open {file}"\nmsgstr ""\n'
-    out, count, _ = tr.translate_po_content(raw, "en", "mr")
+    out, count, _ = tr.translate_po_content(raw, "en", "mr", engine="argos")
     assert count == 1
     assert polib.pofile(out).find("Open {file}").msgstr == "mr:Open {file}"

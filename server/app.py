@@ -25,7 +25,7 @@ class TranslateRequest(BaseModel):
     text: str = Field(..., min_length=1)
     source: str = "en"
     target: str = "hi"
-    engine: str = "argos"
+    engine: str = "auto"
     ollama_model: Optional[str] = None
     tone: str = "Neutral"
     preserve_code: bool = True
@@ -37,7 +37,7 @@ class BatchRequest(BaseModel):
     text: str = Field(..., min_length=1)
     source: str = "en"
     targets: List[str] = Field(..., min_length=1)
-    engine: str = "argos"
+    engine: str = "auto"
     ollama_model: Optional[str] = None
     tone: str = "Neutral"
     preserve_code: bool = True
@@ -49,7 +49,7 @@ class FileTranslateRequest(BaseModel):
     filename: str = "messages.json"
     source: str = "en"
     target: str = "hi"
-    engine: str = "argos"
+    engine: str = "auto"
     ollama_model: Optional[str] = None
     tone: str = "Neutral"
     preserve_code: bool = True
@@ -62,7 +62,7 @@ class SyncRequest(BaseModel):
     source_lang: str = "en"
     out_dir: Optional[str] = None
     lock_path: str = DEFAULT_LOCK_PATH
-    engine: str = "argos"
+    engine: str = "auto"
     ollama_model: Optional[str] = None
     tone: str = "Neutral"
     glossary: Dict[str, str] = Field(default_factory=dict)

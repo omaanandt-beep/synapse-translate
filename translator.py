@@ -77,11 +77,16 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
-        engine: str = "argos",
+        engine: str = "auto",
         ollama_model: Optional[str] = None,
         tone: str = "Neutral",
     ) -> Tuple[str, str, int]:
-        """Translates text with code/token protection + glossary lock using the selected engine."""
+        """Translates text with code/token protection + glossary lock using the selected engine.
+
+        When ``engine="auto"`` (default), resolves the best available engine for the language
+        pair from ``synapse.toml`` via ``EngineRegistry`` (e.g. ``nllb`` for ``en->mr`` when
+        installed, falling back to ``indictrans2`` and then ``argos``).
+        """
         t0 = time.perf_counter()
 
         def _run_backend(payload: str) -> Tuple[str, str]:
@@ -92,6 +97,15 @@ class OfflineTranslator:
                     return payload, "same"
                 out_llm = translate_with_ollama(payload, from_code, to_code, ollama_model, tone=tone)
                 return out_llm, "ollama"
+            if engine == "auto":
+                for cand in self.engines.resolve_chain(from_code, to_code):
+                    if cand == "argos":
+                        return self.translate(payload, from_code, to_code)
+                    eng = self.engines.get(cand)
+                    if eng is not None and eng.is_available(from_code, to_code):
+                        res = eng.translate(payload, from_code, to_code, tone=tone, model=ollama_model)
+                        return res.text, f"{cand}:{res.route}"
+                return self.translate(payload, from_code, to_code)
             if engine != "argos":
                 eng = self.engines.get(engine)
                 if eng is not None and eng.is_available(from_code, to_code):
@@ -147,7 +161,7 @@ class OfflineTranslator:
         target_codes: List[str],
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
-        engine: str = "argos",
+        engine: str = "auto",
         ollama_model: Optional[str] = None,
         tone: str = "Neutral",
     ) -> List[Dict[str, Any]]:
@@ -195,7 +209,7 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
-        engine: str = "argos",
+        engine: str = "auto",
         ollama_model: Optional[str] = None,
         tone: str = "Neutral",
     ) -> Tuple[str, int, int]:
@@ -221,7 +235,7 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
-        engine: str = "argos",
+        engine: str = "auto",
         ollama_model: Optional[str] = None,
         tone: str = "Neutral",
     ) -> Tuple[str, int, int]:
@@ -247,7 +261,7 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
-        engine: str = "argos",
+        engine: str = "auto",
         ollama_model: Optional[str] = None,
         tone: str = "Neutral",
     ) -> Tuple[str, int, int]:
@@ -273,7 +287,7 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
-        engine: str = "argos",
+        engine: str = "auto",
         ollama_model: Optional[str] = None,
         tone: str = "Neutral",
     ) -> Tuple[str, int, int]:
@@ -299,7 +313,7 @@ class OfflineTranslator:
         to_code: str,
         preserve_code: bool = True,
         glossary: Optional[Dict[str, str]] = None,
-        engine: str = "argos",
+        engine: str = "auto",
         ollama_model: Optional[str] = None,
         tone: str = "Neutral",
     ) -> Tuple[str, int, int]:
