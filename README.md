@@ -2,26 +2,29 @@
 
 ![CI](https://github.com/omaanandt-beep/synapse-translate/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
-![Engines](https://img.shields.io/badge/Engines-Argos%20NMT%20%7C%20Ollama%20LLM%20%7C%20IndicTrans2-38BDF8)
+![Web](https://img.shields.io/badge/Web-Next.js%20%2B%20FastAPI-D95D14)
+![Engines](https://img.shields.io/badge/Engines-Argos%20NMT%20%7C%20Ollama%20LLM%20%7C%20IndicTrans2%20%7C%20NLLB-38BDF8)
 ![Privacy](https://img.shields.io/badge/Runtime-Local%20After%20Model%20Download-10B981)
+![License](https://img.shields.io/badge/License-MIT-171411)
 
-**SynapseTranslate** (`synapse-i18n`) **runs locally after one-time model download** — a developer & document localization studio available both as a Streamlit web workspace (`app.py`) and a CI-ready CLI (`synapse` / `cli.py`).
+**SynapseTranslate** (`synapse-i18n`) **runs locally after one-time model download** — a developer & document localization studio with an editorial Next.js web UI (`web/`), a FastAPI local backend (`synapse serve`), a scriptable CLI (`synapse`), SQLite translation memory, AST JSX/TSX hunting, and a GitHub Action (`action.yml`).
 
-Instead of competing with generic single-sentence translators, it handles the localization tasks that break naive tools:
+## What It Does
 
-- **Code & Token-Safe Protection:** keeps `` `inline code` ``, ```` ```fenced blocks``` ````, `{vars}`, `{{templates}}`, `%s/%d`, URLs, and emails untouched.
-- **Structure-Preserving File Localization:** translates `.json` i18n values (keys/types preserved), `.srt` subtitles (timestamps preserved), and `.md` docs (code fences skipped).
-- **Global Glossary Lock:** enforce `Source = Locked Target` rules across Studio, Files, Multi-Language Broadcast, and CLI.
-- **Automated Localization QA Linter:** flags missing/altered variables, broken glossary locks, and UI text-length expansion (`+55%`), with CI exit codes (`--qa`).
-- **Dual Local Engines:**
-  - **Argos NMT (Default):** fast CPU inference across 16 languages (*Marathi uses a Hindi morphological bridge marked Beta*).
-  - **Ollama Local LLM (Optional):** auto-detected at `localhost:11434` for modern, context-aware translation with tone control (`Neutral`, `Formal`, `Casual`, `Technical Docs`).
-- **Persistent Local History:** saved on disk (`.synapse_history.json`, gitignored) with instant search and JSON export.
+- **Code & Token-Safe Protection (`protect.py`):** isolates `` `inline code` ``, ```` ```fenced blocks``` ````, `{vars}`, `{{templates}}`, `%s/%d`, URLs, emails, and ICU plural syntax with `Z{i}Z` lock anchors (99.6% placeholder survival, 100.0% glossary adherence on our 200-string UI suite).
+- **Structure-Preserving Formats (`formats/`):** `.json`, `.srt`, `.md`, gettext `.po`, YAML, and ICU MessageFormat plurals (CLDR plural categories).
+- **SQLite Translation Memory & Incremental Sync (`tm/`, `sync_engine.py`):** keyed on `(source_hash, target_lang, glossary_version, engine)`. Never overwrites `reviewed` entries, marks removed keys `stale`, and writes `synapse.lock`.
+- **Global Glossary Lock & QA Linter (`glossary/`, `qa/`):** enforces `Source = Locked Target` rules, flags broken placeholders or UI text-length expansion, and supports an opt-in Ollama QA post-edit retry loop (max 2 retries, then marks `failed_qa`).
+- **AST Hardcoded String Hunter (`hunt/`):** `synapse hunt <path> [--apply]` uses `tree-sitter` (JS/TS/TSX) to find hardcoded JSX prose without regex hacks.
+- **Pluggable Local Engines (`engines/`, `synapse.toml`):**
+  - **Argos NMT (Default):** fast CPU inference (`en->hi` Tier 1: `57.79 chrF++`; `en->mr` Hindi bridge fallback: `22.79 chrF++`, labeled `low-confidence-fallback`).
+  - **IndicTrans2 / NLLB-200 (`[marathi]` extra):** wired into `synapse.toml` (`indictrans2 -> nllb -> argos`).
+  - **Ollama Local LLM (Optional):** auto-detected at `localhost:11434` for tone control and QA-assisted retries (opt-in due to CPU latency).
+- **Editorial Web Studio (`web/`):** Next.js App Router static export (15 routes) with Light/Dark mode toggle, side-by-side English ↔ Marathi demo diff table, one-click copyable snippets, `/docs`, `/benchmarks`, and `/app/{dashboard,translate,sync,review,glossary,hunt,lab,preview,settings}`.
 
 ---
 
-## Quick Start (Web Studio)
+## Quick Start
 
 ```bash
 git clone https://github.com/omaanandt-beep/synapse-translate.git
@@ -31,47 +34,60 @@ python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 
-pip install -r requirements.txt
+pip install -e .
 python setup_models.py          # One-time Argos model download
-streamlit run app.py
+synapse serve --port 8000       # Serves FastAPI + /web UI (Swagger at /api/docs)
 ```
 
-*(Optional)* Unlock higher-quality local LLM translation & tone control:
+Optional extras:
 ```bash
-ollama pull qwen2.5:3b
+pip install -e ".[marathi]"     # IndicTrans2 / NLLB-200 neural Marathi weights
+pip install -e ".[eval,dev]"    # Evaluation harness (sacrebleu) & pytest
 ```
-SynapseTranslate detects running Ollama models automatically — no API keys or config changes needed.
+
+*(Legacy Streamlit workspace is still available via `streamlit run app.py`.)*
 
 ---
 
-## Developer CLI & CI Usage
+## Developer CLI & GitHub Action
 
 ```bash
 # Multi-language string translation with JSON output & QA check
-python cli.py translate "Welcome {user}!" --from en --to es,fr,hi --json --qa
+synapse translate "Welcome {user}!" --from en --to hi,mr,es --json --qa
 
-# Localize an i18n JSON file (keys & types preserved, exits 1 on QA FAIL)
-python cli.py file locales/en.json --from en --to es --out locales/es.json --qa
+# Incremental sync using SQLite TM + synapse.lock (protects reviewed keys)
+synapse sync locales/en.json --from en --targets hi,mr --qa
 
-# Translate SRT subtitles while preserving timestamps
-python cli.py file demo.srt --from en --to hi --glossary glossary.txt --qa
+# Scan React/TypeScript files for hardcoded UI prose with tree-sitter
+synapse hunt examples/demo-react-app/src --apply
 
-# Use local Ollama LLM with tone control
-python cli.py file README.md --from en --to fr --engine ollama --tone "Technical Docs"
+# Localize JSON / SRT / MD / PO / YAML files
+synapse file locales/en.json --from en --to hi --out locales/hi.json --qa
+synapse file README.md --from en --to fr --engine ollama --tone "Technical Docs"
 ```
+
+Use [action.yml](action.yml) in pull requests to run incremental sync + QA checks and post a Markdown summary comment (see `.github/workflows/i18n-sync.example.yml`).
 
 ---
 
 ## Architecture
 
-| File | Purpose |
+| Path | Purpose |
 | :--- | :--- |
-| `app.py` | Minimal obsidian Streamlit workspace (4 focused tabs: Translator, Files & Docs, Multi-Language, History) |
-| `cli.py` | Scriptable CLI for local automation and CI/CD localization checks |
-| `translator.py` | Core Argos pipeline, token protection, Glossary Lock, QA Linter, JSON/SRT/MD handlers |
-| `ollama_engine.py` | Stdlib-only Ollama local LLM adapter with tone prompts |
-| `language_routes.py` | 16-language registry and direct/pivot route discovery |
-| `.github/workflows/ci.yml` | Automated pytest CI workflow |
+| `web/` | Next.js App Router static export (editorial Light/Dark UI, 15 routes, `og-image.png`) |
+| `server/app.py` | FastAPI backend (`127.0.0.1`) serving `/health`, `/translate*`, `/sync`, `/hunt`, `/tm/*`, and `web/out` (`/api/docs` for Swagger) |
+| `cli.py` | Scriptable `synapse` CLI (`translate`, `file`, `sync`, `hunt`, `serve`) |
+| `engines/` | Pluggable backends (`argos`, `ollama`, `indictrans2`, `nllb`, `marathi_bridge`, `registry`) |
+| `formats/` | `.json`, `.srt`, `.md`, `.po`, `.yaml`, and ICU MessageFormat plural handlers |
+| `tm/store.py` | SQLite translation memory (`machine`, `reviewed`, `stale`, `failed_qa`) |
+| `sync_engine.py` | Incremental locale sync and `synapse.lock` writer |
+| `hunt/scanner.py` | `tree-sitter` AST scanner for `.jsx`/`.tsx` |
+| `protect.py`, `glossary/`, `qa/` | `Z{i}Z` lock tokens, glossary enforcement, and QA linter |
+| `synapse.toml` | Per-language routing and fallback chain configuration |
+| `eval/` | FLORES-200 devtest + 200 software-UI evaluation harness (`results.json`) |
+| `action.yml` | Composite GitHub Action for PR localization sync & QA comments |
+| `app.py` | Legacy Streamlit workspace |
+| `.github/workflows/ci.yml` | Automated `pytest` and Next.js build CI workflow |
 
 ---
 
