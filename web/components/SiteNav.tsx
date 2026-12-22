@@ -51,7 +51,7 @@ export function SiteNav() {
               <path d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14 6.16 20.21l1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
             </svg>
             <span className="hidden sm:inline">GitHub</span>
-            <span className="rounded bg-paper-soft px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">v0.3.0</span>
+            <span className="rounded bg-paper-soft px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">v0.4.0</span>
           </a>
           <ThemeToggle className="ml-1" />
           <Link

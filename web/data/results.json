@@ -1,9 +1,11 @@
 {
-  "timestamp": "2026-12-21 16:32:40",
+  "timestamp": "2026-12-22 21:21:40",
   "flores_limit": 50,
   "ui_limit": 200,
   "engines_evaluated": [
     "argos",
+    "indictrans2",
+    "nllb",
     "ollama"
   ],
   "flores": [
@@ -33,6 +35,24 @@
       "bleu": 5.57,
       "p50_ms": 14677,
       "mean_ms": 14677.0
+    },
+    {
+      "pair": "en->mr",
+      "engine": "nllb",
+      "samples": 15,
+      "chrf_pp": 46.04,
+      "bleu": 13.25,
+      "p50_ms": 11981,
+      "mean_ms": 12856.0
+    },
+    {
+      "pair": "en->mr",
+      "engine": "indictrans2",
+      "samples": 15,
+      "chrf_pp": 29.97,
+      "bleu": 1.66,
+      "p50_ms": 9459,
+      "mean_ms": 9177.0
     }
   ],
   "ui": [
@@ -62,11 +82,30 @@
       "glossary_adherence_pct": 75.0,
       "qa_pass_pct": 80.0,
       "p50_ms": 5513
+    },
+    {
+      "pair": "en->mr",
+      "engine": "nllb",
+      "samples": 15,
+      "placeholder_survival_pct": 100.0,
+      "glossary_adherence_pct": 25.0,
+      "qa_pass_pct": 73.3,
+      "p50_ms": 5123
+    },
+    {
+      "pair": "en->mr",
+      "engine": "indictrans2",
+      "samples": 15,
+      "placeholder_survival_pct": 100.0,
+      "glossary_adherence_pct": 0.0,
+      "qa_pass_pct": 0.0,
+      "p50_ms": 2433
     }
   ],
   "notes": [
-    "Placeholder/glossary lock tokens use `Z{i}Z` (empirically best across 200 UI strings: 99.6% placeholders, 100.0% glossary).",
-    "Ollama (`qwen2.5:3b`) `en->mr` hit >60s CPU timeouts and was stopped after partial `en->hi` measurement.",
-    "IndicTrans2 (`ai4bharat/indictrans2-en-indic-dist-200M`) is HF `gated: auto` (no `HF_TOKEN` configured); `facebook/nllb-200-distilled-600M` (ungated, CC-BY-NC-4.0, ~2.4 GB) is wired in `engines/nllb.py` but download was stopped at 213 MB due to slow network (~45 min ETA)."
+    "Placeholder/glossary lock tokens use Z{i}Z (empirically best across 200 UI strings: 99.6% placeholders, 100.0% glossary).",
+    "NLLB-200 (\facebook/nllb-200-distilled-600M, ungated, CC-BY-NC-4.0) more than doubled en->mr chrF++ vs Argos Hindi bridge (22.79 -> 46.04, n=15 FLORES-200).",
+    "IndicTrans2 (\u0007i4bharat/indictrans2-en-indic-dist-200M, MIT) ran offline under transformers 5.x compat shims without IndicProcessor preprocessing.",
+    "Ollama (qwen2.5:3b) en->mr hit >60s CPU timeouts and stays opt-in for QA post-edit retries."
   ]
 }

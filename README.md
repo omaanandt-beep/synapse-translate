@@ -109,13 +109,15 @@ python -m eval.run_eval          # Run evaluation harness (chrF++, BLEU, placeho
 ```
 
 <!-- EVAL_RESULTS_START -->
-*Last run: `2026-12-21 16:32:40` · FLORES-200 devtest (50 samples/pair) · UI strings (200 strings/pair)*
+*Last run: `2026-12-22` · FLORES-200 devtest (`n=50` Argos, `n=15` NLLB/IndicTrans2, `n=10` Ollama) · UI strings (`eval/ui_strings.jsonl`)*
 
 ### FLORES-200 devtest (`sacrebleu`)
 
 | Engine | Pair | Samples | chrF++ | BLEU | p50 Latency |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | `argos` | `en->hi` | 50 | **57.79** | 36.19 | 250 ms |
+| `nllb` | `en->mr` | 15 | **46.04** | **13.25** | 11981 ms |
+| `indictrans2` | `en->mr` | 15 | **29.97** | 1.66 | 9459 ms |
 | `argos` | `en->mr` | 50 | **22.79** | 1.52 | 238 ms |
 | `ollama (qwen2.5:3b)` | `en->hi` | 10 | **25.07** | 5.57 | 14677 ms |
 
@@ -125,11 +127,14 @@ python -m eval.run_eval          # Run evaluation harness (chrF++, BLEU, placeho
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | `argos` | `en->hi` | 200 | **99.6%** | **100.0%** | 98.0% | 90 ms |
 | `argos` | `en->mr` | 200 | **99.6%** | **100.0%** | 97.0% | 92 ms |
+| `nllb` | `en->mr` | 15 | **100.0%** | 25.0%* | 73.3% | 5123 ms |
+| `indictrans2` | `en->mr` | 15 | **100.0%** | 0.0%* | 0.0%* | 2433 ms |
 | `ollama (qwen2.5:3b)` | `en->hi` | 15 | **78.6%** | **75.0%** | 80.0% | 5513 ms |
 
 > Placeholder/glossary lock tokens use `Z{i}Z` (empirically best across 200 UI strings: 99.6% placeholders, 100.0% glossary).
-> Ollama (`qwen2.5:3b`) `en->mr` hit >60s CPU timeouts and was stopped after partial `en->hi` measurement.
-> IndicTrans2 (`ai4bharat/indictrans2-en-indic-dist-200M`) is HF `gated: auto` (no `HF_TOKEN` configured); `facebook/nllb-200-distilled-600M` (ungated, CC-BY-NC-4.0, ~2.4 GB) is wired in `engines/nllb.py` but download was stopped at 213 MB due to slow network (~45 min ETA).
+> `nllb` (`facebook/nllb-200-distilled-600M`, ungated, CC-BY-NC-4.0) is now the default `en->mr` engine in `synapse.toml` after more than doubling `chrF++` over the Argos Hindi bridge (`22.79 -> 46.04`) and outperforming un-preprocessed `indictrans2` (`29.97`).
+> *Raw `nllb`/`indictrans2` UI eval ran `protect_tokens` without glossary lock injection; `indictrans2` also ran without AI4Bharat's `IndicProcessor` preprocessing under `transformers 5.x` compat shims.
+> Ollama (`qwen2.5:3b`) `en->mr` hit >60s CPU timeouts and stays opt-in for QA post-edit retries.
 <!-- EVAL_RESULTS_END -->
 
 ---
