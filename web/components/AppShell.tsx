@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Activity,
   BookMarked,
@@ -42,7 +43,7 @@ export function AppShell({
   return (
     <div className="flex min-h-screen flex-col bg-paper md:flex-row">
       {/* Sidebar */}
-      <aside className="border-b border-paper-strong/80 bg-[#EBE1D1] md:min-h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+      <aside className="border-b border-paper-strong/80 bg-[#EBE1D1] dark:bg-[#191613] md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
         <div className="flex h-16 items-center justify-between border-b border-paper-strong/70 px-5">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-saffron to-saffron-dark font-devanagari text-xs font-semibold text-white shadow-sm">
@@ -79,7 +80,10 @@ export function AppShell({
         </nav>
 
         <div className="mt-auto hidden border-t border-paper-border p-4 md:block">
-          <p className="font-mono text-[11px] text-ink-subtle">API: 127.0.0.1</p>
+          <div className="flex items-center justify-between">
+            <p className="font-mono text-[11px] text-ink-subtle">API: 127.0.0.1</p>
+            <ThemeToggle />
+          </div>
           <div className="mt-2 flex gap-3 text-xs text-ink-muted">
             <Link href="/docs/" className="hover:text-ink">Docs</Link>
             <Link href="/benchmarks/" className="hover:text-ink">Benchmarks</Link>

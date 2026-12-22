@@ -53,7 +53,7 @@ function renderWithTokenPills(text: string, tokens: string[]): ReactNode {
       return (
         <span
           key={`${part}-${idx}`}
-          className="mx-0.5 inline-block rounded border border-saffron-border/80 bg-white/90 px-1.5 py-0.5 align-baseline font-mono text-[12px] font-medium text-ink shadow-[0_1px_0_rgba(0,0,0,0.04)]"
+          className="mx-0.5 inline-block rounded border border-saffron-border/80 bg-white/90 px-1.5 py-0.5 align-baseline font-mono text-[12px] font-medium text-ink shadow-[0_1px_0_rgba(0,0,0,0.04)] dark:bg-paper-card"
         >
           {part}
         </span>
@@ -105,7 +105,7 @@ export function BeforeAfterSlider() {
                 "rounded-md px-3 py-1 text-xs font-medium transition-colors",
                 item.id === "mr" && "font-devanagari",
                 mode === item.id
-                  ? "bg-saffron text-white shadow-sm"
+                  ? "bg-saffron text-white shadow-sm dark:text-[#171411]"
                   : "text-ink-muted hover:text-ink"
               )}
             >
@@ -121,7 +121,7 @@ export function BeforeAfterSlider() {
           <div className="border-r border-paper-border bg-paper-card px-5 py-2 text-ink-subtle">
             Source · English (en)
           </div>
-          <div className="bg-[#FDEFE4] px-5 py-2 text-saffron-dark">
+          <div className="bg-[#FDEFE4] px-5 py-2 text-saffron-dark dark:bg-[#2A1D15]">
             Target · Marathi (मराठी)
           </div>
         </div>
@@ -164,7 +164,7 @@ export function BeforeAfterSlider() {
 
             {/* Marathi Target Column */}
             {(mode === "mr" || mode === "compare") && (
-              <div className="bg-gradient-to-br from-[#FDEFE4] to-[#F9DFCA] p-5">
+              <div className="bg-gradient-to-br from-[#FDEFE4] to-[#F9DFCA] p-5 dark:from-[#2A1D15] dark:to-[#221711]">
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[11px] text-ink-subtle md:hidden">{row.key}</span>
                   <span className="font-mono text-[10.5px] text-saffron-dark">{row.engine}</span>

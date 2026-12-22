@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
@@ -10,32 +11,32 @@ const config: Config = {
     extend: {
       colors: {
         paper: {
-          DEFAULT: "#F3ECE0",
-          soft: "#EAE0D0",
-          card: "#FFFDF9",
-          border: "#DDD1BE",
-          strong: "#CBBBA3",
+          DEFAULT: "rgb(var(--paper) / <alpha-value>)",
+          soft: "rgb(var(--paper-soft) / <alpha-value>)",
+          card: "rgb(var(--paper-card) / <alpha-value>)",
+          border: "rgb(var(--paper-border) / <alpha-value>)",
+          strong: "rgb(var(--paper-strong) / <alpha-value>)",
         },
         ink: {
-          DEFAULT: "#171411",
-          muted: "#4F463E",
-          subtle: "#70655B",
+          DEFAULT: "rgb(var(--ink) / <alpha-value>)",
+          muted: "rgb(var(--ink-muted) / <alpha-value>)",
+          subtle: "rgb(var(--ink-subtle) / <alpha-value>)",
         },
         saffron: {
-          DEFAULT: "#D95D14",
-          dark: "#B54A0D",
-          soft: "#FDE7D7",
-          border: "#EFA97B",
+          DEFAULT: "rgb(var(--saffron) / <alpha-value>)",
+          dark: "rgb(var(--saffron-dark) / <alpha-value>)",
+          soft: "rgb(var(--saffron-soft) / <alpha-value>)",
+          border: "rgb(var(--saffron-border) / <alpha-value>)",
         },
         cobalt: {
-          DEFAULT: "#1E3A5F",
-          soft: "#E7EEF6",
-          border: "#B8CBE0",
+          DEFAULT: "rgb(var(--cobalt) / <alpha-value>)",
+          soft: "rgb(var(--cobalt-soft) / <alpha-value>)",
+          border: "rgb(var(--cobalt-border) / <alpha-value>)",
         },
         forest: {
-          DEFAULT: "#1B6B50",
-          soft: "#E3F2EC",
-          border: "#A9D5C4",
+          DEFAULT: "rgb(var(--forest) / <alpha-value>)",
+          soft: "rgb(var(--forest-soft) / <alpha-value>)",
+          border: "rgb(var(--forest-border) / <alpha-value>)",
         },
       },
       fontFamily: {

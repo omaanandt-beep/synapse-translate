@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const LINKS = [
   { href: "/docs/", label: "Docs" },
@@ -53,9 +54,10 @@ export function SiteNav() {
             <span className="hidden sm:inline">GitHub</span>
             <span className="rounded bg-paper-soft px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">v0.3.0</span>
           </a>
+          <ThemeToggle className="ml-1" />
           <Link
             href="/app/translate/"
-            className="ml-1.5 rounded-lg bg-saffron px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-saffron-dark"
+            className="ml-1 rounded-lg bg-saffron px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-saffron-dark dark:text-[#171411]"
           >
             Open Studio
           </Link>

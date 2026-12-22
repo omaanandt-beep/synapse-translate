@@ -69,7 +69,7 @@ export default function LandingPage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/app/translate/"
-              className="rounded-lg bg-saffron px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-saffron-dark"
+              className="rounded-lg bg-saffron px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-saffron-dark dark:text-[#171411]"
             >
               Launch Local Studio
             </Link>
@@ -173,7 +173,7 @@ export default function LandingPage() {
       </section>
 
       {/* GitHub Action (Editorial Dark Ink Contrast Band) */}
-      <section className="bg-ink py-16 text-[#F6F1E9]">
+      <section className="bg-[#171411] py-16 text-[#F6F1E9] dark:border-y dark:border-paper-border dark:bg-[#0D0B0A]">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-2 md:items-center">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#F59A5D]">CI / GitHub Action</p>
@@ -288,7 +288,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-paper-strong bg-ink py-9 text-[#CFC6B8]">
+      <footer className="border-t border-paper-strong bg-[#171411] py-9 text-[#CFC6B8] dark:border-paper-border dark:bg-[#0D0B0A]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs">
           <span className="font-serif text-sm text-[#FFFDF9]">Synapse<span className="text-[#F59A5D]">Translate</span> · MIT License</span>
           <span>Runs locally after one-time model download · Built by Om Tripathi</span>

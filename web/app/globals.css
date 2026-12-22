@@ -3,38 +3,97 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: only light;
+  color-scheme: light;
+  --paper: 243 236 224;         /* #F3ECE0 warm parchment */
+  --paper-soft: 234 224 208;    /* #EAE0D0 */
+  --paper-card: 255 253 249;    /* #FFFDF9 */
+  --paper-border: 221 209 190;  /* #DDD1BE */
+  --paper-strong: 203 187 163;  /* #CBBBA3 */
+
+  --ink: 23 20 17;              /* #171411 */
+  --ink-muted: 79 70 62;        /* #4F463E */
+  --ink-subtle: 112 101 91;     /* #70655B */
+
+  --saffron: 217 93 20;         /* #D95D14 */
+  --saffron-dark: 181 74 13;    /* #B54A0D */
+  --saffron-soft: 253 231 215;  /* #FDE7D7 */
+  --saffron-border: 239 169 123;/* #EFA97B */
+
+  --cobalt: 30 58 95;           /* #1E3A5F */
+  --cobalt-soft: 231 238 246;   /* #E7EEF6 */
+  --cobalt-border: 184 203 224; /* #B8CBE0 */
+
+  --forest: 27 107 80;          /* #1B6B50 */
+  --forest-soft: 227 242 236;   /* #E3F2EC */
+  --forest-border: 169 213 196; /* #A9D5C4 */
+
   --font-inter: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --font-devanagari: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
   --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+.dark {
+  color-scheme: dark;
+  --paper: 20 18 16;            /* #141210 warm charcoal ink */
+  --paper-soft: 29 25 22;       /* #1D1916 */
+  --paper-card: 36 31 27;       /* #241F1B */
+  --paper-border: 56 48 41;     /* #383029 */
+  --paper-strong: 79 68 57;     /* #4F4439 */
+
+  --ink: 244 237 226;           /* #F4EDE2 warm cream */
+  --ink-muted: 194 183 166;     /* #C2B7A6 */
+  --ink-subtle: 152 140 124;    /* #988C7C */
+
+  --saffron: 242 123 53;        /* #F27B35 vibrant saffron */
+  --saffron-dark: 245 154 93;   /* #F59A5D readable accent text */
+  --saffron-soft: 61 36 22;     /* #3D2416 deep roasted amber */
+  --saffron-border: 140 76 38;  /* #8C4C26 */
+
+  --cobalt: 147 188 235;        /* #93BCEB */
+  --cobalt-soft: 25 38 56;      /* #192638 */
+  --cobalt-border: 57 86 122;   /* #39567A */
+
+  --forest: 109 209 169;        /* #6DD1A9 */
+  --forest-soft: 20 46 37;      /* #142E25 */
+  --forest-border: 45 104 83;   /* #2D6853 */
+}
+
 @layer base {
   html {
-    background-color: #F3ECE0;
-    color: #171411;
+    background-color: rgb(var(--paper));
+    color: rgb(var(--ink));
     scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-paper text-ink antialiased;
+    @apply bg-paper text-ink antialiased transition-colors duration-200;
     background-image:
       radial-gradient(ellipse 65% 40% at 88% 4%, rgba(217, 93, 20, 0.12), transparent 62%),
       radial-gradient(ellipse 50% 35% at 8% 12%, rgba(30, 58, 95, 0.08), transparent 60%);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 65% 40% at 88% 4%, rgba(242, 123, 53, 0.11), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 8% 12%, rgba(147, 188, 235, 0.08), transparent 58%);
+  }
+
   ::selection {
-    background-color: #FDE7D7;
-    color: #171411;
+    background-color: rgb(var(--saffron-soft));
+    color: rgb(var(--ink));
   }
 }
 
 .paper-rule {
-  border-color: #DDD1BE;
+  border-color: rgb(var(--paper-border));
 }
 
 .editorial-card {
   box-shadow: 0 10px 30px -18px rgba(23, 20, 17, 0.25), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+}
+
+.dark .editorial-card {
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
 }
