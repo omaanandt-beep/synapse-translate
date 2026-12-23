@@ -47,3 +47,12 @@ def test_qa_catches_missing_html_and_printf_tokens():
 
     qa_ok = run_qa_checks(src, "सेव <b>%1$s</b> (%.2f MB)")
     assert qa_ok["status"] == "PASS"
+
+
+def test_normal_percentages_are_not_treated_as_printf():
+    """'50% discount' and '100% secure' must remain untouched by protect_tokens."""
+    for text in ("50% discount today", "100% secure and offline", "Save 25% on Pro"):
+        masked, tmap = protect_tokens(text)
+        assert masked == text
+        assert tmap == {}
+

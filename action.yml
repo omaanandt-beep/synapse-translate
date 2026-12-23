@@ -50,7 +50,7 @@ runs:
       if: inputs.engine == 'argos'
       shell: bash
       run: |
-        python setup_models.py
+        python "${{ github.action_path }}/setup_models.py"
 
     - name: Run synapse sync + QA
       id: sync

@@ -17,7 +17,7 @@ PROTECTED_TOKEN_RE = re.compile(
     r'|\{\{[^}]+\}\}'                               # Double-brace template vars {{name}}
     r'|\{[a-zA-Z_][a-zA-Z0-9_]*\}'                  # Single-brace placeholders {user_id}
     r'|<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^<>]*?)?\/?>' # HTML/JSX tags <b>, </a>, <br/>
-    r'|%(?:\d+\$|\([^)]+\))?[-+#0 ]*\d*(?:\.\d+)?[sdifuxXeEgGc%]' # Printf %.2f, %1$s, %(name)s, %s
+    r'|%(?:\d+\$|\([^)]+\))?[-+#0]*\d*(?:\.\d+)?[sdifuxXeEgGc](?![A-Za-z])|%%' # Printf %.2f, %1$s, %(name)s, %s, %%
     r')'
 )
 
