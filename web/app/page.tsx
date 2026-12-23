@@ -81,7 +81,7 @@ export default function LandingPage() {
             </Link>
           </div>
           <p className="mt-2.5 font-mono text-[11px] text-ink-subtle">
-            Live Studio requires your local server: <span className="text-ink">synapse serve --port 8088</span> (GitHub Pages serves the docs, demo &amp; benchmarks).
+            Live Studio runs locally — run <span className="text-ink">synapse serve --port 8000</span> and open <span className="text-ink">http://127.0.0.1:8000</span> (GitHub Pages serves docs, demo &amp; benchmarks only).
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/25 bg-forest-soft px-2.5 py-1 font-medium text-forest">
@@ -109,13 +109,18 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* 3-second hook: broken vs protected placeholder */}
+        {/* 3-second illustrative hook: broken vs protected placeholder */}
         <div className="mt-10 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-red-300/70 bg-red-50/70 p-4 dark:border-red-900/60 dark:bg-red-950/30">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-red-700 dark:text-red-400">
-                Naive translator · broken
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="rounded border border-paper-strong bg-paper-card px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-ink-subtle">
+                  Example
+                </span>
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-red-700 dark:text-red-400">
+                  Naive translator · broken
+                </span>
+              </div>
               <PlaceholderChip token="{उपयोगकर्ता}" matched={false} />
             </div>
             <p className="mt-2 font-devanagari text-sm text-ink">
@@ -126,17 +131,22 @@ export default function LandingPage() {
             </p>
           </div>
           <div className="rounded-xl border border-forest-border bg-forest-soft/70 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-forest">
-                SynapseTranslate · protected
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="rounded border border-paper-strong bg-paper-card px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-ink-subtle">
+                  Example
+                </span>
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-forest">
+                  SynapseTranslate · protected
+                </span>
+              </div>
               <PlaceholderChip token="{user}" matched />
             </div>
             <p className="mt-2 font-devanagari text-sm text-ink">
               आपका स्वागत है <span className="rounded bg-paper-card px-1 font-mono text-xs text-ink">{`{user}`}</span>!
             </p>
             <p className="mt-1.5 font-mono text-[11px] text-forest">
-              QA PASS 100/100 — Z&#123;i&#125;Z anchor verified
+              Illustrative example — Z&#123;i&#125;Z anchor keeps &#123;user&#125; intact
             </p>
           </div>
         </div>
