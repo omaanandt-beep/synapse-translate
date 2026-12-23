@@ -39,6 +39,30 @@ const ICU_HEADER_RE = /^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*,\s*(plural|select|selecto
 const SELECTOR_RE = /^\s*(=\d+|[a-zA-Z_][a-zA-Z0-9_-]*)\s*\{/;
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
 const LATIN_LETTER_RE = /[A-Za-z]/;
+// Common Hindi-only words/phrases that often leak into AI-generated Marathi.
+// Uses explicit Devanagari-safe whole-word boundaries (never JS `\b`).
+const HINDI_ONLY_WORDS = ["के लिए", "नहीं", "करें", "क्या", "हैं", "है", "और", "आप"];
+// Exclude Devanagari danda `।` (\u0964) and double danda `॥` (\u0965) so sentence-ending words match.
+const HINDI_IN_MARATHI_RE = new RegExp(
+  `(?<![\\u0900-\\u0963\\u0966-\\u097F\\w])(${HINDI_ONLY_WORDS.map((w) => w.replace(/\s+/g, "\\s+")).join("|")})(?![\\u0900-\\u0963\\u0966-\\u097F\\w])`,
+  "g"
+);
+
+/** Returns unique Hindi-only words found as whole Devanagari words inside text. */
+export function findHindiWordsInMarathi(text: string): string[] {
+  const found: string[] = [];
+  const seen = new Set<string>();
+  const re = new RegExp(HINDI_IN_MARATHI_RE.source, "g");
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text)) !== null) {
+    const word = match[1].replace(/\s+/g, " ");
+    if (!seen.has(word)) {
+      seen.add(word);
+      found.push(word);
+    }
+  }
+  return found;
+}
 
 export interface IcuBlock {
   variable: string;
@@ -469,6 +493,21 @@ export function checkTranslations(
         source: srcVal,
         target: tgtVal,
       });
+    }
+
+    // Warn when target is Marathi and clearly Hindi-only words appear
+    if (targetLang === "mr" && DEVANAGARI_RE.test(proseForLang)) {
+      const hindiHits = findHindiWordsInMarathi(proseForLang);
+      if (hindiHits.length > 0) {
+        issues.push({
+          key,
+          severity: "warning",
+          code: "hindi_in_marathi",
+          reason: `Possible Hindi word(s) in Marathi translation: ${hindiHits.join(", ")}`,
+          source: srcVal,
+          target: tgtVal,
+        });
+      }
     }
 
     // Short source length expansion warning (<= 30 chars, > 55% longer)
