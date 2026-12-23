@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ChangeEvent } from "react";
+import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
 import {
   BROKEN_EXAMPLE_SOURCE,
@@ -12,7 +13,7 @@ import {
   type TargetLang,
 } from "@/lib/check";
 import { cn } from "@/lib/utils";
-import { AlertCircle, AlertTriangle, Check, CheckCircle2, Copy, ShieldCheck, Upload } from "lucide-react";
+import { AlertCircle, AlertTriangle, ArrowLeft, Check, CheckCircle2, Copy, ShieldCheck, Upload } from "lucide-react";
 
 type FilterMode = "all" | "error" | "warning";
 
@@ -121,20 +122,29 @@ export default function TranslationCheckerPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         {/* Header */}
-        <div className="max-w-3xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-forest-border bg-forest-soft px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-forest">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            100% browser-only · zero uploads
-          </p>
-          <h1 className="mt-4 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">
-            AI Translation Checker
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-ink-muted">
-            Paste or upload your <span className="font-mono text-sm text-ink">en.json</span> and translated{" "}
-            <span className="font-mono text-sm text-ink">hi.json</span> /{" "}
-            <span className="font-mono text-sm text-ink">mr.json</span> to catch missing keys, broken placeholders,
-            HTML tags, printf specifiers, ICU plural bugs, and UI length overflow — entirely in your browser.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-forest-border bg-forest-soft px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-forest">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              100% browser-only · zero uploads
+            </p>
+            <h1 className="mt-4 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+              AI Translation Checker
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-ink-muted">
+              Paste or upload your <span className="font-mono text-sm text-ink">en.json</span> and translated{" "}
+              <span className="font-mono text-sm text-ink">hi.json</span> /{" "}
+              <span className="font-mono text-sm text-ink">mr.json</span> to catch missing keys, broken placeholders,
+              HTML tags, printf specifiers, ICU plural bugs, and UI length overflow — entirely in your browser.
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-paper-strong bg-paper-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-saffron/60 hover:text-saffron"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Back to Home
+          </Link>
         </div>
 
         {/* Controls */}
