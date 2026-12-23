@@ -68,8 +68,14 @@ export default function LandingPage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/app/translate/"
+              href="/check/"
               className="rounded-lg bg-saffron px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-saffron-dark dark:text-[#171411]"
+            >
+              Check your translation
+            </Link>
+            <Link
+              href="/app/translate/"
+              className="rounded-lg border border-saffron-border bg-saffron-soft px-5 py-2.5 text-sm font-medium text-saffron-dark transition-colors hover:bg-saffron hover:text-white dark:hover:text-[#171411]"
             >
               Launch Local Studio
             </Link>

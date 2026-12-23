@@ -9,6 +9,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const LINKS = [
+  { href: "/check/", label: "Check" },
   { href: "/docs/", label: "Docs" },
   { href: "/benchmarks/", label: "Benchmarks" },
   { href: "/app/dashboard/", label: "Studio" },
